@@ -7,7 +7,7 @@
 
 html {
     font-size: clamp(12px, 1.5vw, 16px);
-    font-family: sicprintemps, "Noto Sans JP", sans-serif;
+font-family: sicprintempspetit, "Noto Sans JP", sans-serif;
     font-feature-settings: "palt";
     width: 100%;
     height: 100%;
@@ -25,7 +25,7 @@ body {
     width: 100%;
     min-height: 100vh;
     min-height: 100dvh;
-    background-image: url(../img/start_back.png);
+    background-image: url(../img/back_start.png);
     background-position: center;
     background-size: cover;  
     background-repeat: no-repeat;
@@ -42,14 +42,22 @@ a{
 /* -------------------------------------------- */
 /* ▼スタート画面*/
 /* -------------------------------------------- */
-.top_logo img {
+.top_keyvisual {
     position: relative;
-    text-align: center;
-    margin: 0 auto;
-    padding: 40px 7% 0; 
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.top_logo {
+    position: absolute;
     z-index: 998;
-    width: 80%;
-    height: auto;
+    padding-top: 10%;
+}
+
+.top_logo img {
+    width: 66%;
+    margin: 0 auto;
+    padding: 0;
 }
 
 .start_button {
@@ -61,21 +69,30 @@ a{
     right: 0;
     z-index: 999;
     max-width: 400px;
-    width: calc(100% - 60px); 
+    width: calc(100% - 60px);
+    filter:
+        drop-shadow(3px 0 0 #1A1C4A)
+        drop-shadow(-3px 0 0 #1A1C4A)
+        drop-shadow(0 3px 0 #1A1C4A)
+        drop-shadow(0 -3px 0 #1A1C4A)
+        drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5));
 }
 
 .start_button p{
     text-align: center;
     margin: 0;
-    padding: 4% 7%;
-    color: #D9FFF5;
-    font-size: 2rem;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    background-color: #1A1C4A;
-    border: 2.5px solid #D9FFF5;
-    border-radius: 100px;
-    box-shadow: inset 10px 0px 20px 0px rgba(50, 97, 153, 1), inset -10px 0px 20px 0px rgba(50, 97, 153, 1), 0px 10px 4px 0px rgba(0, 0, 0, 0.25);
+    padding: 5% 7%;
+    color: #1A1C4A;
+    font-size: 2.35rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    background-color: #73DE86;
+    background-image: url(../img/pattern.png);
+    background-size: 130%;  
+    background-position: center;
+    background-repeat: no-repeat;
+    background-blend-mode: multiply; 
+    clip-path: polygon(4% 9%, 97% 0, 99% 100%, 0 95%);
 }
 
 .top_investigator{
@@ -84,66 +101,98 @@ a{
     left: 0;
     right: 0;
     margin: 0 auto;
-    width: 60%;
-    z-index: 1;
+    width: 65%;
+    z-index: 2;
 }
 
-.top_ghost .top_soul{
+.top_ghost,
+.top_soul {
     position: absolute;
-    inset: 0;       
+    inset: 0;
     z-index: 0;
     pointer-events: none;
 }
 
-.top_ghost_img {
+.top_ghost_img,
+.top_soul_img {
     position: absolute;
     height: auto;
 }
-
 .ghost01 { 
     top: 47%;  left: -2%;  width: 51%; rotate: 18deg;
 }  /* 鳥 */
 
 
 .ghost02 { 
-    top: 64%; left: 1%; width: 35%; rotate: 2deg;
+    top: 64%; left: 1%; width: 37%; rotate: 2deg;
 }/* 犬 */
 
 .ghost03 { 
-    top: 30%; left: 20%; width: 29%; rotate: 12deg; 
+    top: 30%; left: 17%; width: 29%; rotate: 12deg; 
 } /*カンガルー */
 
 
 .ghost04 { 
-    top: 65%; left: 48%;  width: 52%; z-index: 1; rotate: 10deg;
+    top: 64%; left: 49%;  width: 55%; rotate: 5deg;
 }/* 悪魔*/
 
 
 .ghost05 { 
-    top: 46%; left: 61%; width: 36%; rotate: 30deg; 
+    top: 46%; left: 61%; width: 34%; rotate: 30deg; 
 }/* 魚*/
 
 .ghost06 { 
-    top: 33%; left:50%; width:37%; rotate: 16deg;
+    top: 32%; left:46%; width:39%; rotate: 16deg;
 } /* うさぎ */
 
 
+.soul01 { top: 5%;  left: 10%; width: 9%;  rotate: 0deg; rotate: 5deg; transform: scale(-1, 1); }  /* 左上 */
+.soul02 { top: 25%; left: 83%; width: 12%; rotate: 0deg; }  /* 右上 */
+.soul03 { top: 66%; left: 85%; width: 5%;  rotate: 0deg; }  /* 右中 */
+.soul04 { top: 79%; left: 3%;  width: 9%;  rotate: 0deg; }  /* 左下 */ 
+.soul05 { top: 35%; left: 1%;  width: 9%;  rotate: 0deg; }  /* 左下 */
 
 /* -------------------------------------------- */
 /* ▼タブレット用デザイン */
 /* -------------------------------------------- */
-@media (min-width: 768px) {
- 
-}
 
 /* ------------------------------------ */
 /* ▼PC用デザイン */
 /* ------------------------------------ */
-@media (min-width: 1024px) {
-    .top_logo img{
-    text-align: center;
-    margin: 0;
-    padding: 8% 10%;
-    }
 
+
+
+/* -------------------------------------------- */
+/* ▼ホーム画面*/
+/* -------------------------------------------- */
+.home{
+    position: relative;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 0; 
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-image:
+        url(../img/back_home.png),
+        linear-gradient(#070830 1%, #074557 70%, #237167);
+    background-position: center;
+    background-size: cover;  
+    background-repeat: no-repeat;
+    overflow: hidden; 
+}
+
+.home_header h1{
+    display: none;
+}
+
+.home_investigator{
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: 85%;
+    z-index: 2;
 }
