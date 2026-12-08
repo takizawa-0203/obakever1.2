@@ -198,9 +198,89 @@ a{
     z-index: 2;
 }
 
+
 /* -------------------------------------------- */
-/* ▼ボトムナビ */
+/* ▼吹き出し */
 /* -------------------------------------------- */
+.home_bubble_container {
+    --bubble-w: 74%;        /* 吹き出しの幅 */
+    --bubble-top: 53%;      /* 吹き出しの縦位置 */
+
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--bubble-top);
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+}
+
+.home_bubble {
+    position: relative;
+    width: var(--bubble-w);
+}
+
+/* -------------------------------------------- */
+/* ▼吹き出し */
+/* -------------------------------------------- */
+.home_bubble_container {
+    --bubble-w: 74%;        /* 吹き出しの幅 */
+    --bubble-top: 53%;      /* 吹き出しの縦位置 */
+    --tag-overlap: 14px;    /* 名前札を吹き出しに重ねる量(大きいほど下がる) */
+    --text-top: 13%;        /* 本文開始位置(大きいほど本文が下がる) */
+    --text-bottom: 7%;      /* 本文の下の余白 */
+
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--bubble-top);
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+}
+
+.home_bubble {
+    position: relative;
+    width: var(--bubble-w);
+}
+
+/* 吹き出し本体 */
+.home_bubble p {
+    position: relative;
+    margin: 0;
+    color: #F0F0E3;
+    font-size: 1.3rem;
+    line-height: 1.8;
+    letter-spacing: 0.08em;
+    padding: var(--text-top) 7% var(--text-bottom);
+    background-image: url(../img/home_bubble.png);
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* 名前札「調査員」*/
+.home_bubble::after {
+    content: "調査員";
+    position: absolute;
+    left: 4px;
+    top: 20px;
+    z-index: 4;
+    transform: translateY(calc(-100% + var(--tag-overlap)));  /* 札の下端を吹き出し内へ */
+    padding: 6px 20px 7px;
+    color: #F0F0E3;
+    font-size: 1.4rem;
+    letter-spacing: 0.1em;
+    background-color: #6B69A6;
+    background-image: url(../img/pattern.png);
+    background-size: 130%;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-blend-mode: multiply;
+    clip-path: polygon(0 12%, 100% 0, 100% 100%, 0 100%);
+    -webkit-clip-path: polygon(0 12%, 96% 0, 100% 100%, 0 100%);
+}
+
 /* -------------------------------------------- */
 /* ▼ボトムナビ */
 /* -------------------------------------------- */
