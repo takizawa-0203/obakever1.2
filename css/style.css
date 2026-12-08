@@ -432,7 +432,7 @@ body.search {
 /* 戻るボタン */
 .search_back {
     position: absolute;
-    top: calc(14px + env(safe-area-inset-top));
+    top: calc(20px + env(safe-area-inset-top));
     left: 16px;
     width: 52px;
     height: 52px;
@@ -447,7 +447,7 @@ body.search {
 /* ミッション札 */
 .search_mission {
     position: absolute;
-    top: calc(18px + env(safe-area-inset-top));
+    top: calc(25px + env(safe-area-inset-top));
     right: 12px;
     display: flex;
     align-items: center;
@@ -462,15 +462,21 @@ body.search {
     display: grid;
     place-items: center;
     background: #2aa58e;
-    border: 3px solid #f0f0e3;
-    border-radius: 50%;
+    border: 2px solid #f0f0e3;
+    border-radius: 10px;
+    rotate: 45deg;
+}
+.search_mission_icon img {
+    width: 35px;
+    height: auto;
+    rotate: -45deg;
 }
 .search_mission_text {
     display: block;
     padding: 6px 14px 6px 24px;
     color: #fff;
-    font-size: 1.35rem;
-    letter-spacing: .08em;
+    font-size: 1.3rem;
+    letter-spacing: 0.04em;
     line-height: 1.2;
     background: #2aa58e;
     border: 2px solid #f0f0e3;
@@ -478,7 +484,7 @@ body.search {
 }
 .search_mission_text small {
     display: block;
-    font-size: .7rem;
+    font-size: .65rem;
     letter-spacing: .12em;
     opacity: .9;
 }
@@ -514,8 +520,13 @@ body.search {
     height: 74px;
     display: grid;
     place-items: center;
-    background: #1a1c4a;
+    background: #FFFFFF;
     border: 4px solid #fff;
     border-radius: 50%;
 }
 .search_shutter:active { transform: translateX(-50%) scale(.94); }
+
+.search_shutter_inner img {
+    width: 43px;
+    height: auto;
+}
