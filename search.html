@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>オバケサーチ</title>
+    <meta name="description" content="日常に潜むオバケを探して研究所に報告しよう。">
+    <meta property="og:title" content="オバケサーチ">
+    <meta property="og:description" content="日常に潜むオバケを探して研究所に報告しよう。">
+    <meta property="og:locale" content="ja_JP">
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#2e3350">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="オバケサーチ">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/search.css">
+    <script>
+        (function(d) {
+            var config = {
+            kitId: 'dgg0fka',
+            scriptTimeout: 3000,
+            async: true
+            },
+            h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,"")+" wf-inactive";},config.scriptTimeout),tk=d.createElement("script"),f=false,s=d.getElementsByTagName("script")[0],a;h.className+=" wf-loading";tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!="complete"&&a!="loaded")return;f=true;clearTimeout(t);try{Typekit.load(config)}catch(e){}};s.parentNode.insertBefore(tk,s)
+        })(document);
+    </script>
+</head>
+<body class="search">
+
+    <header class="search_header">
+        <h1>オバケサーチ検索画面</h1>
+    </header>
+
+    <!-- 背景のカメラ映像 -->
+    <video id="camera" class="search_camera" autoplay playsinline muted></video>
+
+    <!-- カメラが使えない時のメッセージ -->
+    <p id="camera_error" class="search_error" hidden></p>
+
+    <main class="search_ui">
+        <!-- 戻るボタン -->
+        <a href="home.html" class="search_back" aria-label="ホームに戻る">
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+                <path d="M15 4 7 12l8 8" fill="none" stroke="#1a1c4a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </a>
+
+        <!-- ミッション札 -->
+        <div class="search_mission">
+            <span class="search_mission_icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26">
+                    <circle cx="10" cy="10" r="6" fill="none" stroke="#fff" stroke-width="2.6"/>
+                    <path d="m15 15 6 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <span class="search_mission_text">
+                <small>MISSION</small>
+                怪しいカゲをさがす
+            </span>
+        </div>
+
+        <!-- 照準 -->
+        <div class="search_reticle" aria-hidden="true">
+            <svg viewBox="0 0 260 260">
+                <g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9">
+                    <path d="M16 90 A125 125 0 0 1 68 30"/>
+                    <path d="M244 90 A125 125 0 0 0 192 30"/>
+                    <path d="M16 170 A125 125 0 0 0 68 230"/>
+                    <path d="M244 170 A125 125 0 0 1 192 230"/>
+                </g>
+                <circle cx="130" cy="130" r="22" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="2.5"/>
+                <path d="M130 116c1 8 5 12 13 14-8 2-12 6-13 14-1-8-5-12-13-14 8-2 12-6 13-14Z" fill="#fff"/>
+            </svg>
+        </div>
+
+        <!-- シャッターボタン -->
+        <button type="button" id="shutter" class="search_shutter" aria-label="撮影">
+            <span class="search_shutter_inner">
+                <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
+                    <path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" fill="#fff"/>
+                    <circle cx="12" cy="13" r="3.6" fill="#1a1c4a"/>
+                    <circle cx="12" cy="13" r="2" fill="#fff"/>
+                </svg>
+            </span>
+        </button>
+    </main>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

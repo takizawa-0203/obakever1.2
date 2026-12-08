@@ -204,27 +204,6 @@ a{
 /* -------------------------------------------- */
 .home_bubble_container {
     --bubble-w: 74%;        /* 吹き出しの幅 */
-    --bubble-top: 53%;      /* 吹き出しの縦位置 */
-
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: var(--bubble-top);
-    z-index: 3;
-    display: flex;
-    justify-content: center;
-}
-
-.home_bubble {
-    position: relative;
-    width: var(--bubble-w);
-}
-
-/* -------------------------------------------- */
-/* ▼吹き出し */
-/* -------------------------------------------- */
-.home_bubble_container {
-    --bubble-w: 74%;        /* 吹き出しの幅 */
     --bubble-top: 52%;      /* 吹き出しの縦位置 */
     --tag-overlap: 14px;    /* 名前札を吹き出しに重ねる量(大きいほど下がる) */
     --text-top: 17%;        /* 本文開始位置(大きいほど本文が下がる) */
@@ -406,3 +385,137 @@ a{
 .nav_soul:active {
     transform: translateX(-50%) scale(0.95);
 }
+
+
+
+/* -------------------------------------------- */
+/* ▼サーチ画面(カメラ背景) */
+/* -------------------------------------------- */
+body.search {
+    background-image: none;
+    background-color: #000;
+}
+
+.search_camera {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;   /* 画面いっぱいに表示 */
+    z-index: 0;
+    background: #0b0d2a;
+}
+
+.search_error {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: 40%;
+    z-index: 5;
+    padding: 16px;
+    color: #f0f0e3;
+    font-size: 1.2rem;
+    text-align: center;
+    background: rgba(26, 28, 74, .85);
+    border-radius: 10px;
+}
+
+.search_ui {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;           /* 操作が必要な要素だけ有効化 */
+}
+.search_ui a,
+.search_ui button { pointer-events: auto; }
+
+/* 戻るボタン */
+.search_back {
+    position: absolute;
+    top: calc(14px + env(safe-area-inset-top));
+    left: 16px;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    background: #f0f0e3;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+}
+.search_back:active { transform: scale(.94); }
+
+/* ミッション札 */
+.search_mission {
+    position: absolute;
+    top: calc(18px + env(safe-area-inset-top));
+    right: 12px;
+    display: flex;
+    align-items: center;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4));
+}
+.search_mission_icon {
+    position: relative;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    margin-right: -14px;
+    display: grid;
+    place-items: center;
+    background: #2aa58e;
+    border: 3px solid #f0f0e3;
+    border-radius: 50%;
+}
+.search_mission_text {
+    display: block;
+    padding: 6px 14px 6px 24px;
+    color: #fff;
+    font-size: 1.35rem;
+    letter-spacing: .08em;
+    line-height: 1.2;
+    background: #2aa58e;
+    border: 2px solid #f0f0e3;
+    clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%);
+}
+.search_mission_text small {
+    display: block;
+    font-size: .7rem;
+    letter-spacing: .12em;
+    opacity: .9;
+}
+
+/* 照準 */
+.search_reticle {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 64%;
+    transform: translate(-50%, -52%);
+}
+.search_reticle svg { width: 100%; height: auto; display: block; }
+
+/* シャッターボタン */
+.search_shutter {
+    position: absolute;
+    left: 50%;
+    bottom: calc(40px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: 96px;
+    height: 96px;
+    padding: 0;
+    border: 5px solid #fff;
+    border-radius: 50%;
+    background: transparent;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+.search_shutter_inner {
+    width: 74px;
+    height: 74px;
+    display: grid;
+    place-items: center;
+    background: #1a1c4a;
+    border: 4px solid #fff;
+    border-radius: 50%;
+}
+.search_shutter:active { transform: translateX(-50%) scale(.94); }
