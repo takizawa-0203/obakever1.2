@@ -206,16 +206,16 @@ a{
 /* -------------------------------------------- */
 .nav {
     /* ▼調整用の数値 */
-    --nav-h: 150px;      /* 帯の高さ */
+    --nav-h: 165px;      /* 帯の高さ */
     --nav-pb: 50px;      /* 下の余白(増やすと白ボタンが上に上がる) */
-    --btn-h: 85px;       /* 白ボタンの高さ */
+    --btn-h: 100px;       /* 白ボタンの高さ */
     --soul-cy: 40px;     /* 魂の円の中心(帯の上端から) */
     --band-r: 62px;      /* 紺色の帯のくり抜き半径 */
-    --soul-r: 84px;      /* 白ボタンのくり抜き半径(帯より少し大きく) */
-    --slope: 22%;        /* 白ボタン上辺の傾き */
+    --soul-r: 83px;      /* 白ボタンのくり抜き半径(帯より少し大きく) */
+    --slope: 20%;        /* 白ボタン上辺の傾き */
     --inner-r: 10px;     /* 白ボタン内側(魂側)の下の角丸 */
-    --face-shift: 10px;   /* 中身を内側へずらす量(目視で調整) */
-    --face-top: 12px;     /* 中身を下へずらす量(上辺が斜めに下がる分) */
+    --face-shift: 9px;   /* 中身を内側へずらす量(目視で調整) */
+    --face-top: 13px;     /* 中身を下へずらす量(上辺が斜めに下がる分) */
 
     position: absolute;
     left: 0;
@@ -260,12 +260,12 @@ a{
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 2px;
     height: var(--btn-h);
     background-color: #f0f0e3;
     border-radius: 6px 0 0 6px;
     color: #1a1c4a;
-    font-size: 1.2rem;
+    font-size: 1.35rem;
     font-weight: 800;
     letter-spacing: 0.1em;
 }
@@ -274,7 +274,7 @@ a{
 }
 
 .nav_face img {
-    width: 30px;
+    width: 37px;
     height: auto;
 }
 
