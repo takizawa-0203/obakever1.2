@@ -512,10 +512,10 @@ body.search {
     clip-path: polygon(
     0 0,
     calc(100% - .5px) 0, 
-    calc(100% - 9.5px) 100%, 
+    calc(100% - 8.3px) 100%, 
     0 100%, 0 0, 2px 2px, 
     2px calc(100% - 2px), 
-    calc(100% - 11.2px) calc(100% - 2px), 
+    calc(100% - 10.2px) calc(100% - 2px), 
     calc(100% - 2.8px) 2px, 2px 2px  
     );
 }
