@@ -530,3 +530,164 @@ body.search {
     width: 43px;
     height: auto;
 }
+
+
+/* -------------------------------------------- */
+/* ▼操作ガイドオーバーレイ（3ステップ） */
+/* -------------------------------------------- */
+.tutorial_overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px;
+    background: rgba(10, 12, 28, 0.68);
+    backdrop-filter: blur(2px);
+    transition: opacity 0.25s ease;
+}
+
+.tutorial_overlay[hidden] {
+    display: none;
+}
+
+.tutorial_card {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    padding: 36px 20px 22px;
+    background-image: url(../img/search_overlayb.png);
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: #f0f0e3;
+    box-shadow: 0 0 30px rgba(236, 255, 239, 0.3);
+}
+
+/* STEPバッジ */
+.tutorial_step {
+    position: absolute;
+    top: -26px;
+    left: -8px;
+    z-index: 3;
+    width: 66px;
+    height: 84px;
+    pointer-events: none;
+}
+
+.tutorial_step img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.4));
+}
+
+.tutorial_step_label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    color: #f0f0e3;
+}
+
+.tutorial_step_label small {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.tutorial_step_label strong {
+    font-size: 2.1rem;
+    font-weight: 900;
+    margin-top: 2px;
+}
+
+/* 右上「操作方法」 */
+.tutorial_label {
+    position: absolute;
+    top: 12px;
+    right: 20px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: rgba(240, 240, 227, 0.9);
+}
+
+/* メイン画像エリア */
+.tutorial_media {
+    margin-top: 4px;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #121436;
+}
+
+.tutorial_media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 説明文 */
+.tutorial_text {
+    margin: 16px 0 4px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.6;
+    letter-spacing: 0.05em;
+    text-align: center;
+    color: #f0f0e3;
+}
+
+.tutorial_highlight {
+    display: inline-block;
+    padding: 1px 5px;
+    margin: 0 2px;
+    background: #2aa58e;
+    color: #f0f0e3;
+    border-radius: 2px;
+}
+
+/* 次へ / 始めるボタン（カードのすぐ下・右寄せ） */
+.tutorial_btn {
+    align-self: flex-end;
+    margin-right: calc(50% - min(170px, 50vw - 20px));
+    min-width: 132px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    filter:
+        drop-shadow(2.5px 0 0 #1A1C4A)
+        drop-shadow(-2.5px 0 0 #1A1C4A)
+        drop-shadow(0 2.5px 0 #1A1C4A)
+        drop-shadow(0 -2.5px 0 #1A1C4A)
+        drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+
+.tutorial_btn span {
+    display: block;
+    padding: 10px 24px;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: #F0F0E3;
+    background-color: #6B69A6;
+    background-image: url(../img/pattern.png);
+    background-size: 130%;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-blend-mode: multiply;
+    clip-path: polygon(3% 8%, 98% 0%, 100% 100%, 0% 94%);
+}
+
+.tutorial_btn:active {
+    transform: scale(0.95);
+}

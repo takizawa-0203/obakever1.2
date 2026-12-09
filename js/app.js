@@ -70,3 +70,73 @@ if ('serviceWorker' in navigator) {
     else if (!stream) startCamera();
   });
 })();
+
+
+// ------------------------------------------------
+// サーチ画面:3ページ構成の操作ガイドオーバーレイ
+// ------------------------------------------------
+(function initSearchTutorial() {
+  const overlay = document.getElementById('tutorial_overlay');
+  if (!overlay) return; // search.html 以外では何もしない
+
+  const stepNumEl = document.getElementById('tutorial_step_num');
+  const imgEl = document.getElementById('tutorial_img');
+  const textEl = document.getElementById('tutorial_text');
+  const nextBtn = document.getElementById('tutorial_next');
+  const nextBtnLabel = nextBtn ? nextBtn.querySelector('span') : null;
+
+  const steps = [
+    {
+      step: 1,
+      img: 'img/tutorial_step1.png',
+      alt: '端末を持って会場内を見渡しているイラスト',
+      html: '端末を持って<span class="tutorial_highlight">会場内を見渡して</span>みよう！',
+      buttonText: '次へ'
+    },
+    {
+      step: 2,
+      img: 'img/tutorial_step2.png',
+      alt: '怪しいカゲを照準に合わせるイラスト',
+      html: '怪しいカゲを見つけたら<span class="tutorial_highlight">照準に合わせて</span>みよう！',
+      buttonText: '次へ'
+    },
+    {
+      step: 3,
+      img: 'img/tutorial_step3.png',
+      alt: 'シャッターボタンを押して撮影するイラスト',
+      html: '画面下のボタンで<span class="tutorial_highlight">オバケを撮影</span>しよう！',
+      buttonText: '始める'
+    }
+  ];
+
+  let currentIndex = 0;
+
+  function renderStep(index) {
+    const item = steps[index];
+    if (!item) return;
+    if (stepNumEl) stepNumEl.textContent = String(item.step);
+    if (imgEl) {
+      imgEl.src = item.img;
+      imgEl.alt = item.alt;
+    }
+    if (textEl) textEl.innerHTML = item.html;
+    if (nextBtnLabel) nextBtnLabel.textContent = item.buttonText;
+  }
+
+  function closeTutorial() {
+    overlay.hidden = true;
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < steps.length - 1) {
+        currentIndex += 1;
+        renderStep(currentIndex);
+      } else {
+        closeTutorial();
+      }
+    });
+  }
+
+  renderStep(0);
+})();
