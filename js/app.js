@@ -97,15 +97,15 @@ if ('serviceWorker' in navigator) {
       step: 2,
       img: 'img/tutorial_step2.png',
       alt: '怪しいカゲを照準に合わせるイラスト',
-      html: '怪しいカゲを見つけたら<span class="tutorial_highlight">照準に合わせて</span>みよう！',
+      html: '<span class="tutorial_highlight">あやしいカゲ</span>を発見したら撮影しよう！',
       buttonText: '次へ'
     },
     {
       step: 3,
       img: 'img/tutorial_step3.png',
       alt: 'シャッターボタンを押して撮影するイラスト',
-      html: '画面下のボタンで<span class="tutorial_highlight">オバケを撮影</span>しよう！',
-      buttonText: '始める'
+      html: 'スキャンして<span class="tutorial_highlight">研究所に報告</span>しよう！',
+      buttonText: '閉じる'
     }
   ];
 

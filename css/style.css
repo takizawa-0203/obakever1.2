@@ -196,6 +196,7 @@ a{
     margin: 0 auto;
     width: 100%;
     z-index: 2;
+    transform: translateX(15px);
 }
 
 
@@ -203,12 +204,12 @@ a{
 /* ▼吹き出し */
 /* -------------------------------------------- */
 .home_bubble_container {
-    --bubble-w: 74%;        /* 吹き出しの幅 */
+    --bubble-w: 88%;        /* 吹き出しの幅 */
     --bubble-top: 52%;      /* 吹き出しの縦位置 */
     --tag-overlap: 14px;    /* 名前札を吹き出しに重ねる量(大きいほど下がる) */
-    --text-top: 17%;        /* 本文開始位置(大きいほど本文が下がる) */
+    --text-top: 15%;        /* 本文開始位置(大きいほど本文が下がる) */
     --text-bottom: 7%;      /* 本文の下の余白 */
-    --bubble-shift: 30px;   /* 左へ寄せる量(大きいほど左) */
+    --bubble-shift: 0px;   /* 左へ寄せる量(大きいほど左) */
 
     position: absolute;
     left: 0;
@@ -230,10 +231,10 @@ a{
     position: relative;
     margin: 0;
     color: #F0F0E3;
-    font-size: 1.3rem;
+    font-size: 1.35rem;
     font-weight: 600;
     line-height: 1.8;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
     padding: var(--text-top) 7% var(--text-bottom);
     background-image: url(../img/home_bubble.png);
     background-size: 100% 100%;
@@ -279,8 +280,8 @@ a{
 /* -------------------------------------------- */
 .nav {
     /* ▼調整用の数値 */
-    --nav-h: 140px;      /* 帯の高さ */
-    --nav-pb: 20px;      /* 下の余白(増やすと白ボタンが上に上がる) */
+    --nav-h: 155px;      /* 帯の高さ */
+    --nav-pb: 35px;      /* 下の余白(増やすと白ボタンが上に上がる) */
     --btn-h: 100px;       /* 白ボタンの高さ */
     --soul-cy: 40px;     /* 魂の円の中心(帯の上端から) */
     --band-r: 62px;      /* 紺色の帯のくり抜き半径 */
@@ -463,7 +464,7 @@ body.search {
     margin-right: -14px;
     display: grid;
     place-items: center;
-    background: #2aa58e;
+    background: #28AF99;
     border: 2px solid #f0f0e3;
     border-radius: 10px;
     rotate: 45deg;
@@ -480,7 +481,7 @@ body.search {
     font-size: 1.3rem;
     letter-spacing: 0.04em;
     line-height: 1.2;
-    background: #2aa58e;
+    background: #28AF99;
     border: 2px solid #f0f0e3;
     clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%);
 }
@@ -592,7 +593,7 @@ body.search {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 8px;
+    bottom: 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -601,15 +602,15 @@ body.search {
 }
 
 .tutorial_step_label small {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.09em;
 }
 
 .tutorial_step_label strong {
-    font-size: 2.1rem;
+    font-size: 2.6rem;
     font-weight: 900;
-    margin-top: 2px;
+    margin-top: 0px;
 }
 
 /* 右上「操作方法」 */
@@ -651,11 +652,12 @@ body.search {
 
 .tutorial_highlight {
     display: inline-block;
-    padding: 1px 5px;
-    margin: 0 2px;
-    background: #2aa58e;
+    padding: 1px 1px;
+    margin: 0 1px;
+    background: #28AF99;
     color: #f0f0e3;
     border-radius: 2px;
+    font-size: 1.3rem;
 }
 /* ボタンエリア（カードと同じ幅で左右配置） */
 .tutorial_actions {
