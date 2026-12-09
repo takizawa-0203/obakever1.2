@@ -205,7 +205,7 @@ a{
 /* -------------------------------------------- */
 .home_bubble_container {
     --bubble-w: 88%;        /* 吹き出しの幅 */
-    --bubble-top: 52%;      /* 吹き出しの縦位置 */
+    --bubble-top: 50%;      /* 吹き出しの縦位置 */
     --tag-overlap: 14px;    /* 名前札を吹き出しに重ねる量(大きいほど下がる) */
     --text-top: 15%;        /* 本文開始位置(大きいほど本文が下がる) */
     --text-bottom: 7%;      /* 本文の下の余白 */
@@ -531,8 +531,8 @@ body.search {
 .search_reticle {
     position: absolute;
     left: 50%;
-    top: 50%;
-    width: 64%;
+    top: 45%;
+    width: 65%;
     transform: translate(-50%, -52%);
 }
 .search_reticle svg { width: 100%; height: auto; display: block; }
@@ -541,7 +541,7 @@ body.search {
 .search_shutter {
     position: absolute;
     left: 50%;
-    bottom: calc(40px + env(safe-area-inset-bottom));
+    bottom: calc(35px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
     width: 96px;
     height: 96px;
