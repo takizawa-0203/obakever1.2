@@ -1,4 +1,4 @@
-const CACHE_NAME = 'obake-search-v31';
+const CACHE_NAME = 'obake-search-v32';
 const APP_SHELL = [
   './',
   './index.html',
