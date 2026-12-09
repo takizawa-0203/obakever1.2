@@ -86,8 +86,8 @@
         </button>
     </main>
 
-    <!-- 操作ガイドオーバーレイ（計3ページ） -->
-   <div id="tutorial_overlay" class="tutorial_overlay" role="dialog" aria-modal="true" aria-labelledby="tutorial_title">
+  <!-- 操作ガイドオーバーレイ（計3ページ） -->
+    <div id="tutorial_overlay" class="tutorial_overlay" role="dialog" aria-modal="true" aria-labelledby="tutorial_title">
         <div class="tutorial_card">
             <!-- 左上のSTEPバッジ -->
             <div class="tutorial_step" aria-hidden="true">
@@ -112,10 +112,15 @@
             </p>
         </div>
 
-        <!-- 次へ / 始めるボタン -->
-        <button type="button" id="tutorial_next" class="tutorial_btn">
-            <span>次へ</span>
-        </button>
+        <!-- ボタンエリア（戻る / 次へ・始める） -->
+        <div class="tutorial_actions">
+            <button type="button" id="tutorial_prev" class="tutorial_btn tutorial_btn_prev" hidden>
+                <span>戻る</span>
+            </button>
+            <button type="button" id="tutorial_next" class="tutorial_btn">
+                <span>次へ</span>
+            </button>
+        </div>
     </div>
 
     <script src="js/app.js"></script>

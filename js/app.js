@@ -71,7 +71,6 @@ if ('serviceWorker' in navigator) {
   });
 })();
 
-
 // ------------------------------------------------
 // サーチ画面:3ページ構成の操作ガイドオーバーレイ
 // ------------------------------------------------
@@ -82,6 +81,7 @@ if ('serviceWorker' in navigator) {
   const stepNumEl = document.getElementById('tutorial_step_num');
   const imgEl = document.getElementById('tutorial_img');
   const textEl = document.getElementById('tutorial_text');
+  const prevBtn = document.getElementById('tutorial_prev');
   const nextBtn = document.getElementById('tutorial_next');
   const nextBtnLabel = nextBtn ? nextBtn.querySelector('span') : null;
 
@@ -121,10 +121,20 @@ if ('serviceWorker' in navigator) {
     }
     if (textEl) textEl.innerHTML = item.html;
     if (nextBtnLabel) nextBtnLabel.textContent = item.buttonText;
+    if (prevBtn) prevBtn.hidden = index === 0;
   }
 
   function closeTutorial() {
     overlay.hidden = true;
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex -= 1;
+        renderStep(currentIndex);
+      }
+    });
   }
 
   if (nextBtn) {

@@ -546,7 +546,7 @@ body.search {
     gap: 14px;
     padding: 20px;
     background: rgba(10, 12, 28, 0.68);
-    backdrop-filter: blur(2px);
+    backdrop-filter: blur(1px);
     transition: opacity 0.25s ease;
 }
 
@@ -564,7 +564,8 @@ body.search {
     background-position: center;
     background-repeat: no-repeat;
     color: #f0f0e3;
-    box-shadow: 0 0 30px rgba(236, 255, 239, 0.3);
+     filter: drop-shadow(0px 0px 15px rgba(236, 255, 239, 0.3));
+    /* box-shadow: 0 0 30px rgba(236, 255, 239, 0.3); */
 }
 
 /* STEPバッジ */
@@ -654,11 +655,18 @@ body.search {
     color: #f0f0e3;
     border-radius: 2px;
 }
+/* ボタンエリア（カードと同じ幅で左右配置） */
+.tutorial_actions {
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
 
-/* 次へ / 始めるボタン（カードのすぐ下・右寄せ） */
+/* 次へ / 始めるボタン */
 .tutorial_btn {
-    align-self: flex-end;
-    margin-right: calc(50% - min(170px, 50vw - 20px));
+    margin-left: auto; /* 戻るボタン非表示時も右寄せを維持 */
     min-width: 132px;
     padding: 0;
     border: none;
@@ -686,6 +694,22 @@ body.search {
     background-repeat: no-repeat;
     background-blend-mode: multiply;
     clip-path: polygon(3% 8%, 98% 0%, 100% 100%, 0% 94%);
+}
+
+/* 戻るボタン（2・3ページ目左下） */
+.tutorial_btn_prev {
+    margin-left: 0;
+}
+
+.tutorial_btn_prev[hidden] {
+    display: none;
+}
+
+.tutorial_btn_prev span {
+    color: #1A1C4A;
+    background-color: #F0F0E3;
+    background-blend-mode: soft-light;
+    clip-path: polygon(2% 0%, 97% 8%, 100% 94%, 0% 100%);
 }
 
 .tutorial_btn:active {
