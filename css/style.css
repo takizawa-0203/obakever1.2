@@ -7,7 +7,7 @@
 
 html {
     font-size: clamp(12px, 1.5vw, 16px);
-font-family: sicprintempspetit, "Noto Sans JP", sans-serif;
+    font-family: sicprintempspetit, "Noto Sans JP", sans-serif;
     font-feature-settings: "palt";
     width: 100%;
     height: 100%;
@@ -436,7 +436,7 @@ body.search {
 .search_back {
     position: absolute;
     top: calc(20px + env(safe-area-inset-top));
-    left: 16px;
+    left: 20px;
     width: 52px;
     height: 52px;
     display: grid;
@@ -451,7 +451,7 @@ body.search {
 .search_mission {
     position: absolute;
     top: calc(25px + env(safe-area-inset-top));
-    right: 12px;
+    right: 20px;
     display: flex;
     align-items: center;
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4));
@@ -459,32 +459,66 @@ body.search {
 .search_mission_icon {
     position: relative;
     z-index: 1;
-    width: 44px;
-    height: 44px;
+    width: 45px;
+    height: 45px;
     margin-right: -14px;
     display: grid;
     place-items: center;
     background: #28AF99;
-    border: 2px solid #f0f0e3;
     border-radius: 10px;
     rotate: 45deg;
 }
 .search_mission_icon img {
+    position: relative;
+    z-index: 1; /* 内側ライン(::before)より前面に */
     width: 35px;
     height: auto;
     rotate: -45deg;
 }
+
+/* 内側の白ライン(アイコン) */
+.search_mission_icon::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 1.5px solid rgba(255, 255, 255, .85);
+    border-radius: 7px;
+    pointer-events: none;
+    z-index: 0;
+}
 .search_mission_text {
+    position: relative;
+    isolation: isolate; /* 疑似要素を背景の上・文字の下に重ねる */
     display: block;
     padding: 6px 14px 6px 24px;
     color: #fff;
     font-size: 1.3rem;
     letter-spacing: 0.04em;
-    line-height: 1.2;
+    line-height: 1.6;
     background: #28AF99;
-    border: 2px solid #f0f0e3;
     clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%);
 }
+/* 内側の白ライン(テキスト札:右の斜め辺にも沿わせる) */
+.search_mission_text::before,
+.search_mission_text::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+}
+/* 白い線になる層 */
+.search_mission_text::before {
+    inset: 3px;
+    background: rgba(255, 255, 255, .85);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+/* 緑で内側を塗り戻す層(線の太さ = 1.5px) */
+.search_mission_text::after {
+    inset: 4.5px;
+    background: #28AF99;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+
 .search_mission_text small {
     display: block;
     font-size: .65rem;
@@ -548,8 +582,8 @@ body.search {
     justify-content: center;
     gap: 14px;
     padding: 20px;
-    background: rgba(10, 12, 28, 0.68);
-    backdrop-filter: blur(1px);
+    background: rgba(10, 12, 28, 0.78);
+    backdrop-filter: blur(0.5px);
     transition: opacity 0.25s ease;
 }
 
@@ -568,7 +602,6 @@ body.search {
     background-repeat: no-repeat;
     color: #f0f0e3;
      filter: drop-shadow(0px 0px 15px rgba(236, 255, 239, 0.3));
-    /* box-shadow: 0 0 30px rgba(236, 255, 239, 0.3); */
 }
 
 /* STEPバッジ */
@@ -593,7 +626,7 @@ body.search {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 10px;
+    bottom: 8.5px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -616,7 +649,7 @@ body.search {
 /* 右上「操作方法」 */
 .tutorial_label {
     position: absolute;
-    top: 12px;
+    top: 18px;
     right: 20px;
     font-size: 0.95rem;
     font-weight: 700;
@@ -645,7 +678,7 @@ body.search {
     font-size: 1.25rem;
     font-weight: 700;
     line-height: 1.6;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
     text-align: center;
     color: #f0f0e3;
 }
@@ -687,9 +720,9 @@ body.search {
 .tutorial_btn span {
     display: block;
     padding: 10px 24px;
-    font-size: 1.35rem;
+    font-size: 1.5rem;
     font-weight: 800;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.18em;
     color: #F0F0E3;
     background-color: #6B69A6;
     background-image: url(../img/pattern.png);
