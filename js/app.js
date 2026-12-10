@@ -72,6 +72,83 @@ if ('serviceWorker' in navigator) {
 })();
 
 // ------------------------------------------------
+// サーチ画面:ARオバケの不安定な左右揺れ＋出現制御
+// ------------------------------------------------
+(function initArGhost() {
+  const layer = document.getElementById('ar_ghost_layer');
+  if (!layer) return;
+
+  const swayEl = layer.querySelector('.ar_ghost_sway') || layer.querySelector('.ar_ghost_img');
+  if (!swayEl) return;
+
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let rafId = null;
+  let startTime = null;
+
+  // オバケらしい不安定な左右揺れ（複数の波を重ねて不規則感を出す）
+  function updateSway(timestamp) {
+    if (!layer.classList.contains('is-active')) {
+      rafId = null;
+      return;
+    }
+
+    if (startTime === null) startTime = timestamp;
+    const elapsed = (timestamp - startTime) / 1000; // 経過秒数
+
+    // ゆったりした左右のうねり + 少し速いふらつき + 微細な震え
+    const slowWave = Math.sin(elapsed * 1.45) * 14;
+    const midFlutter = Math.sin(elapsed * 3.1 + 0.8) * 6.5;
+    const jitter = Math.sin(elapsed * 7.7) * Math.max(0, Math.sin(elapsed * 0.9)) * 2.5;
+
+    const x = slowWave + midFlutter + jitter;
+    const y = Math.cos(elapsed * 2.2) * 5 + Math.sin(elapsed * 4.6) * 1.8;
+    const rotate = (slowWave * 0.26) + (midFlutter * 0.35);
+
+    swayEl.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rotate.toFixed(2)}deg)`;
+
+    rafId = requestAnimationFrame(updateSway);
+  }
+
+  function startSway() {
+    if (prefersReducedMotion) {
+      swayEl.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+      return;
+    }
+    if (rafId !== null) return;
+    startTime = null;
+    rafId = requestAnimationFrame(updateSway);
+  }
+
+  function stopSway() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    startTime = null;
+    swayEl.style.transform = '';
+  }
+
+  // .is-active の付与・解除を監視してアニメーションを連動
+  const observer = new MutationObserver(() => {
+    if (layer.classList.contains('is-active')) {
+      startSway();
+    } else {
+      stopSway();
+    }
+  });
+
+  observer.observe(layer, { attributes: true, attributeFilter: ['class'] });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopSway();
+    } else if (layer.classList.contains('is-active')) {
+      startSway();
+    }
+  });
+})();
+
+// ------------------------------------------------
 // サーチ画面:3ページ構成の操作ガイドオーバーレイ
 // ------------------------------------------------
 (function initSearchTutorial() {
@@ -84,6 +161,14 @@ if ('serviceWorker' in navigator) {
   const prevBtn = document.getElementById('tutorial_prev');
   const nextBtn = document.getElementById('tutorial_next');
   const nextBtnLabel = nextBtn ? nextBtn.querySelector('span') : null;
+
+  // セリフ吹き出し関連の要素
+  const voiceContent = document.querySelector('.voice_content');
+  const searchTextEl = document.getElementById('search_text');
+  const originalVoiceHtml = searchTextEl ? searchTextEl.innerHTML : '';
+
+  // ARオバケ表示レイヤー
+  const arGhostLayer = document.getElementById('ar_ghost_layer');
 
   const steps = [
     {
@@ -110,6 +195,11 @@ if ('serviceWorker' in navigator) {
   ];
 
   let currentIndex = 0;
+  let showTimer = null;
+  let typingTimer = null;
+  let hideTimer = null;
+  let arSpawnTimer = null;
+  let rafId = null;
 
   function renderStep(index) {
     const item = steps[index];
@@ -124,8 +214,122 @@ if ('serviceWorker' in navigator) {
     if (prevBtn) prevBtn.hidden = index === 0;
   }
 
+  function clearVoiceTimers() {
+    if (showTimer) {
+      clearTimeout(showTimer);
+      showTimer = null;
+    }
+    if (typingTimer) {
+      clearTimeout(typingTimer);
+      typingTimer = null;
+    }
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+    if (arSpawnTimer) {
+      clearTimeout(arSpawnTimer);
+      arSpawnTimer = null;
+    }
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function resetArGhost() {
+    if (arSpawnTimer) {
+      clearTimeout(arSpawnTimer);
+      arSpawnTimer = null;
+    }
+    if (arGhostLayer) {
+      arGhostLayer.classList.remove('is-active');
+    }
+  }
+
+  // .voice_content が消えた15秒後にARオバケを表示
+  function scheduleArGhostAfterVoiceHide() {
+    if (arSpawnTimer) {
+      clearTimeout(arSpawnTimer);
+      arSpawnTimer = null;
+    }
+    arSpawnTimer = setTimeout(() => {
+      if (arGhostLayer) {
+        arGhostLayer.classList.add('is-active');
+      }
+    }, 15000);
+  }
+
+  // HTMLタグ（<span class="search_highlight">や<br>）を維持したまま1文字ずつspan化
+  function prepareChars(sourceNode, targetParent) {
+    sourceNode.childNodes.forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        Array.from(node.textContent).forEach((char) => {
+          const span = document.createElement('span');
+          span.className = 'char';
+          span.textContent = char;
+          targetParent.appendChild(span);
+        });
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        if (node.tagName === 'BR') {
+          targetParent.appendChild(document.createElement('br'));
+        } else {
+          const clone = node.cloneNode(false);
+          targetParent.appendChild(clone);
+          prepareChars(node, clone);
+        }
+      }
+    });
+  }
+
+  // 1秒後に0.8秒でふわっと表示 → 1文字ずつタイピング → 打ち終わりから6秒後に非表示 → その15秒後にオバケ表示
+  function playVoiceMessage() {
+    if (!voiceContent || !searchTextEl) return;
+
+    clearVoiceTimers();
+    resetArGhost();
+    voiceContent.classList.remove('is-visible');
+
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = originalVoiceHtml;
+
+    const fragment = document.createDocumentFragment();
+    prepareChars(tempDiv, fragment);
+
+    searchTextEl.innerHTML = '';
+    searchTextEl.appendChild(fragment);
+
+    const charEls = Array.from(searchTextEl.querySelectorAll('.char'));
+
+    let index = 0;
+    const typingSpeed = 95; // 1文字あたりのタイピング間隔（ms）
+
+    function typeChar() {
+      if (index < charEls.length) {
+        charEls[index].classList.add('is-shown');
+        index += 1;
+        typingTimer = setTimeout(typeChar, typingSpeed);
+      } else {
+        // すべて打ち終わったら6秒後にふわっと消す
+        hideTimer = setTimeout(() => {
+          voiceContent.classList.remove('is-visible');
+          scheduleArGhostAfterVoiceHide();
+        }, 6000);
+      }
+    }
+
+    // 1秒後にふわっと表示を開始し、0.8秒かけて表示しきったあとにタイピング開始
+    showTimer = setTimeout(() => {
+      voiceContent.classList.add('is-visible');
+      typingTimer = setTimeout(() => {
+        rafId = requestAnimationFrame(typeChar);
+      }, 800);
+    }, 1000);
+  }
+
   function closeTutorial() {
     overlay.hidden = true;
+    playVoiceMessage();
   }
 
   if (prevBtn) {

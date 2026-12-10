@@ -42,6 +42,19 @@
     <!-- 背景のカメラ映像 -->
     <video id="camera" class="search_camera" autoplay playsinline muted></video>
 
+    <!-- ARオバケ表示レイヤー -->
+    <div id="ar_ghost_layer" class="ar_ghost_layer" aria-hidden="true">
+        <div class="ar_ghost_stage">
+            <!-- 足元のARサークル（床に置かれている感を出す） -->
+            <div class="ar_floor_ring"></div>
+
+            <!-- 不安定に左右へ揺れるオバケ本体 -->
+            <div class="ar_ghost_sway">
+                <img src="img/search_ghost02.png" alt="" class="ar_ghost_img">
+            </div>
+        </div>
+    </div>
+
     <!-- カメラが使えない時のメッセージ -->
     <p id="camera_error" class="search_error" hidden></p>
 
@@ -84,7 +97,21 @@
                 <img src="img/search_camera.png" alt="" aria-hidden="true">
             </span>
         </button>
+
+        <div class="voice_content" aria-live="polite" aria-atomic="true">
+            <span class="search_bubble_name"><span>調査員</span></span>
+            <div class="search_bubble" id="search_bubble">
+                <span class="search_bubble_icon" aria-hidden="true">
+                    <img src="img/search_bubble_icon.png" alt="" aria-hidden="true">
+                </span>
+                <span class="search_bubble_box">
+                    <p id="search_text"><span class="search_highlight">怪しいカゲ</span>がないか<br>あたりを見渡してみよう…</p>
+                </span>
+            </div>    
+        </div>
     </main>
+
+    
 
   <!-- 操作ガイドオーバーレイ（計3ページ） -->
     <div id="tutorial_overlay" class="tutorial_overlay" role="dialog" aria-modal="true" aria-labelledby="tutorial_title">

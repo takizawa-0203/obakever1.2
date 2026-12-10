@@ -391,9 +391,9 @@ a{
 
 
 
-/* -------------------------------------------- */
+/* ---------------------------------------------------------- */
 /* ▼サーチ画面(カメラ背景) */
-/* -------------------------------------------- */
+/* ---------------------------------------------------------- */
 body.search {
     background-image: none;
     background-color: #000;
@@ -419,7 +419,7 @@ body.search {
     color: #f0f0e3;
     font-size: 1.2rem;
     text-align: center;
-    background: rgba(26, 28, 74, .85);
+    background: rgba(26, 28, 74, .9);
     border-radius: 10px;
 }
 
@@ -450,7 +450,7 @@ body.search {
 /* ミッション札 */
 .search_mission {
     position: absolute;
-    top: calc(25px + env(safe-area-inset-top));
+    top: calc(20px + env(safe-area-inset-top));
     right: 20px;
     display: flex;
     align-items: center;
@@ -531,11 +531,12 @@ body.search {
 .search_reticle {
     position: absolute;
     left: 50%;
-    top: 45%;
+    top: 43%;
     width: 65%;
     transform: translate(-50%, -52%);
 }
 .search_reticle svg { width: 100%; height: auto; display: block; }
+
 
 /* シャッターボタン */
 .search_shutter {
@@ -569,6 +570,91 @@ body.search {
     height: auto;
 }
 
+/* セリフ */
+.voice_content {
+    position: absolute;
+    left: 50%;
+    bottom: calc(155px + env(safe-area-inset-bottom));
+    transform: translate3d(-50%, 10px, 0);
+    width: 88%;
+    max-width: 400px;
+    padding: 25px 20px;
+    color: #f0f0e3;
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.8;
+    letter-spacing: 0.04em;
+    text-align: left;
+    background-image: url(../img/search_bubble.png);
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    /* 0.5秒かけてふわっと表示・非表示 */
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    will-change: opacity, transform;
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out, visibility 0.8s ease-out;
+}
+
+.voice_content.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(-50%, 0, 0);
+}
+
+/* タイピング表示（レイアウトを固定してラグを防止） */
+#search_text .char {
+    visibility: hidden;
+}
+
+#search_text .char.is-shown {
+    visibility: visible;
+}
+
+/* セリフ */
+.search_bubble{
+    display: flex;
+}
+
+.search_bubble_name{
+        position: absolute;
+    left: 0px;
+    top: -17px;
+    z-index: 4;
+    transform: translateY(calc(-100% + var(--tag-overlap)));
+    filter:
+        drop-shadow(2px 0 0 #1a1c4a)
+        drop-shadow(-2px 0 0 #1a1c4a)
+        drop-shadow(0 2px 0 #1a1c4a)
+        drop-shadow(0 -2px 0 #1a1c4a);
+}
+
+.search_bubble_name span{
+    padding: 6px 17px 8px;
+    color: #F0F0E3;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    background-color: #6B69A6;
+    background-image: url(../img/pattern.png);
+    background-size: 130%;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-blend-mode: multiply;
+    clip-path: polygon(0 12%, 96% 0, 100% 100%, 0 100%);
+}
+
+.search_highlight{
+    color: #FFEF5C;
+}
+
+.search_bubble_icon{
+    width: 58px;
+    height: 58px;
+    margin-right: 20px;
+}
 
 /* -------------------------------------------- */
 /* ▼操作ガイドオーバーレイ（3ステップ） */
@@ -637,13 +723,13 @@ body.search {
 
 .tutorial_step_label small {
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.09em;
 }
 
 .tutorial_step_label strong {
     font-size: 2.6rem;
-    font-weight: 900;
+    font-weight: 800;
     margin-top: 0px;
 }
 
@@ -653,7 +739,7 @@ body.search {
     top: 18px;
     right: 20px;
     font-size: 0.95rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.06em;
     color: rgba(240, 240, 227, 0.9);
 }
@@ -677,7 +763,7 @@ body.search {
 .tutorial_text {
     margin: 16px 0 4px;
     font-size: 1.25rem;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.6;
     letter-spacing: 0.08em;
     text-align: center;
@@ -752,4 +838,110 @@ body.search {
 
 .tutorial_btn:active {
     transform: scale(0.95);
+}
+
+
+/* ---------------------------------------------------------- */
+/* ▼ARオバケ表示 */
+/* ---------------------------------------------------------- */
+.ar_ghost_layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1; /* カメラ(0)より上、UI(2)より下 */
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.7s ease-out, visibility 0.7s ease-out;
+}
+
+.ar_ghost_layer.is-active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.ar_ghost_stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* 足元のARリング（床面パース風に少し潰す） */
+.ar_floor_ring {
+    position: absolute;
+    left: 50%;
+    top: 67%;
+    width: 66%;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%) scaleY(0.28);
+    border-radius: 50%;
+    border: 2px solid rgba(240, 240, 227, 0.45);
+    box-shadow:
+        0 0 18px rgba(255, 210, 120, 0.25),
+        inset 0 0 14px rgba(240, 240, 227, 0.2);
+    opacity: 0.85;
+}
+
+/* 出現時のズーム/浮遊感 */
+.ar_ghost_sway {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    width: 68%;
+    max-width: 300px;
+    transform: translate(-50%, -50%) scale(0.86);
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ar_ghost_layer.is-active .ar_ghost_sway {
+    transform: translate(-50%, -50%) scale(1);
+}
+
+/* オバケ画像本体：不安定に左右へ揺れる＋わずかな上下の浮遊 */
+.ar_ghost_img {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter:
+        drop-shadow(0 0 14px rgba(255, 196, 92, 0.45))
+        drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
+    transform-origin: 50% 85%;
+    animation: ghostUnstableSway 3.4s ease-in-out infinite;
+}
+
+.ar_ghost_layer:not(.is-active) .ar_ghost_img {
+    animation-play-state: paused;
+}
+
+@keyframes ghostUnstableSway {
+    0% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+    }
+    14% {
+        transform: translate3d(-14px, -5px, 0) rotate(-4.5deg);
+    }
+    29% {
+        transform: translate3d(9px, -2px, 0) rotate(2.8deg);
+    }
+    43% {
+        transform: translate3d(-18px, -8px, 0) rotate(-6deg);
+    }
+    62% {
+        transform: translate3d(16px, -4px, 0) rotate(5.2deg);
+    }
+    78% {
+        transform: translate3d(-7px, -6px, 0) rotate(-2deg);
+    }
+    90% {
+        transform: translate3d(6px, -1px, 0) rotate(1.5deg);
+    }
+    100% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ar_ghost_img {
+        animation: none;
+    }
 }
