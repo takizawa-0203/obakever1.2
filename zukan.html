@@ -19,18 +19,19 @@
     <meta name="apple-mobile-web-app-title" content="オバケサーチ">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
+    <!-- フォント読み込み中は文字を隠す（代替フォントを見せない）。5秒たっても来なければ強制表示 -->
+    <script>
+        document.documentElement.classList.add('font-loading');
+        setTimeout(function () { document.documentElement.classList.remove('font-loading'); }, 5000);
+    </script>
+
+    <!-- Adobe Fonts: JS経由ではなくCSSで直接読み込み（通信の段階を減らす） -->
+    <link rel="preconnect" href="https://use.typekit.net" crossorigin>
+    <link rel="preconnect" href="https://p.typekit.net" crossorigin>
+    <link rel="stylesheet" href="https://use.typekit.net/dgg0fka.css">
+
     <link rel="stylesheet" href="css/reset.css">
     <link rel="stylesheet" href="css/style.css">
-    <script>
-        (function(d) {
-            var config = {
-            kitId: 'dgg0fka',
-            scriptTimeout: 3000,
-            async: true
-            },
-            h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,"")+" wf-inactive";},config.scriptTimeout),tk=d.createElement("script"),f=false,s=d.getElementsByTagName("script")[0],a;h.className+=" wf-loading";tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!="complete"&&a!="loaded")return;f=true;clearTimeout(t);try{Typekit.load(config)}catch(e){}};s.parentNode.insertBefore(tk,s)
-        })(document);
-    </script>
 </head>
 <body class="zukan">
 

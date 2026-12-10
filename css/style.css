@@ -25,7 +25,7 @@ body {
     width: 100%;
     min-height: 100vh;
     min-height: 100dvh;
-    background-image: url(../img/back_start.png);
+    background-image: url(../img/back_start.webp);
     background-position: center;
     background-size: cover;  
     background-repeat: no-repeat;
@@ -87,7 +87,7 @@ a{
     font-weight: 800;
     letter-spacing: 0.1em;
     background-color: #6B69A6;
-    background-image: url(../img/pattern.png);
+    background-image: url(../img/pattern.webp);
     background-size: 130%;  
     background-position: center;
     background-repeat: no-repeat;
@@ -152,14 +152,138 @@ a{
 .soul04 { top: 79%; left: 3%;  width: 9%;  rotate: 0deg; }  /* 左下 */ 
 .soul05 { top: 35%; left: 1%;  width: 9%;  rotate: 0deg; }  /* 左下 */
 
-/* -------------------------------------------- */
-/* ▼タブレット用デザイン */
-/* -------------------------------------------- */
 
-/* ------------------------------------ */
-/* ▼PC用デザイン */
-/* ------------------------------------ */
+/* -------------------------------------------- */
+/* ▼トップ画面:オバケ・ソウルの浮遊 */
+/* -------------------------------------------- */
+.top_ghost_img,
+.top_soul_img {
+    --ax: 0.7vw;   /* 横方向の揺れ幅 */
+    --ay: 2vw;   /* 縦方向の揺れ幅 */
+    will-change: translate;
+    animation: topFloatA 18s ease-in-out infinite;
+}
 
+.top_soul_img {
+    --ax: 2.2vw;
+    --ay: 3vw;
+}
+
+@keyframes topFloatA {
+    0%   { translate: 0 0; }
+    20%  { translate: calc(var(--ax) * 0.8)  calc(var(--ay) * -0.6); }
+    42%  { translate: calc(var(--ax) * -0.5) calc(var(--ay) * -1); }
+    65%  { translate: calc(var(--ax) * -1)   calc(var(--ay) * 0.4); }
+    85%  { translate: calc(var(--ax) * 0.4)  calc(var(--ay) * 0.9); }
+    100% { translate: 0 0; }
+}
+
+@keyframes topFloatB {
+    0%   { translate: 0 0; }
+    25%  { translate: calc(var(--ax) * -0.9) calc(var(--ay) * 0.5); }
+    48%  { translate: calc(var(--ax) * 0.3)  calc(var(--ay) * 1); }
+    70%  { translate: calc(var(--ax) * 1)    calc(var(--ay) * -0.3); }
+    88%  { translate: calc(var(--ax) * 0.2)  calc(var(--ay) * -0.9); }
+    100% { translate: 0 0; }
+}
+
+@keyframes topFloatC {
+    0%   { translate: 0 0; }
+    18%  { translate: calc(var(--ax) * 0.5)  calc(var(--ay) * 1); }
+    40%  { translate: calc(var(--ax) * 1)    calc(var(--ay) * 0.2); }
+    60%  { translate: calc(var(--ax) * -0.4) calc(var(--ay) * -0.8); }
+    82%  { translate: calc(var(--ax) * -1)   calc(var(--ay) * -0.1); }
+    100% { translate: 0 0; }
+}
+
+/* 1体ごとに動き・速さ・開始タイミングを変えてバラバラに見せる */
+.ghost01 { animation: topFloatA 19s ease-in-out -3s  infinite; }
+.ghost02 { animation: topFloatB 23s ease-in-out -11s infinite; }
+.ghost03 { animation: topFloatC 17s ease-in-out -6s  infinite; }
+.ghost04 { animation: topFloatB 25s ease-in-out -14s infinite; }
+.ghost05 { animation: topFloatC 21s ease-in-out -2s  infinite; }
+.ghost06 { animation: topFloatA 20s ease-in-out -9s  infinite; }
+
+.soul01 { animation: topFloatC 14s ease-in-out -4s  infinite; }
+.soul02 { animation: topFloatA 16s ease-in-out -8s  infinite; }
+.soul03 { animation: topFloatB 13s ease-in-out -1s  infinite; }
+.soul04 { animation: topFloatA 15s ease-in-out -10s infinite; }
+.soul05 { animation: topFloatB 17s ease-in-out -5s  infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+    .top_ghost_img,
+    .top_soul_img {
+        animation: none !important;
+    }
+}
+
+
+
+
+/* -------------------------------------------- */
+/* ▼トップ画面:調査員のスマホがたまにフラッシュ */
+/* -------------------------------------------- */
+.top_flash {
+    position: absolute;
+    left: 51%;      /* スマホの位置(画像に対する%) */
+    top: 16.4%;
+    width: 14.3%;
+    height: 13.7%;
+    pointer-events: none;
+}
+
+/* スマホ背面が白く光る */
+.top_flash::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 6%;
+    background: #fff;
+    opacity: 0;
+    animation: phoneFlashBody 6s ease-out -3.5s infinite;
+}
+
+/* レンズ付近から広がる光 */
+.top_flash::after {
+    content: "";
+    position: absolute;
+    left: 25%;      /* レンズの位置 */
+    top: 9%;
+    width: 330%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%) scale(0.4);
+    background: radial-gradient(circle,
+        rgba(255,255,255,1) 0%,
+        rgba(255,255,255,0.85) 12%,
+        rgba(190,255,235,0.35) 35%,
+        rgba(190,255,235,0) 65%);
+    opacity: 0;
+    animation: phoneFlashGlow 6s ease-out -3.5s infinite;
+}
+
+/* 7秒周期の終盤に、パッ・パッと2回光る */
+@keyframes phoneFlashBody {
+    0%, 90% { opacity: 0; }
+    91%     { opacity: 0.9; }
+    94%     { opacity: 0.1; }
+    95%     { opacity: 0.7; }
+    100%    { opacity: 0; }
+}
+
+@keyframes phoneFlashGlow {
+    0%, 90% { opacity: 0;   transform: translate(-50%, -50%) scale(0.4); }
+    91%     { opacity: 1;   transform: translate(-50%, -50%) scale(1); }
+    94%     { opacity: 0.1; transform: translate(-50%, -50%) scale(0.8); }
+    95%     { opacity: 0.8; transform: translate(-50%, -50%) scale(1.05); }
+    100%    { opacity: 0;   transform: translate(-50%, -50%) scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .top_flash::before,
+    .top_flash::after {
+        animation: none;
+    }
+}
 
 
 /* -------------------------------------------- */
@@ -175,7 +299,7 @@ a{
     min-height: 100vh;
     min-height: 100dvh;
     background-image:
-        url(../img/back_home.png),
+        url(../img/back_home.webp),
         linear-gradient(#070830 1%, #074557 70%, #237167);
     background-position: center;
     background-size: cover;  
@@ -198,6 +322,7 @@ a{
     z-index: 2;
     transform: translateX(15px);
 }
+
 
 
 /* -------------------------------------------- */
@@ -236,7 +361,7 @@ a{
     line-height: 1.8;
     letter-spacing: 0.04em;
     padding: var(--text-top) 7% var(--text-bottom);
-    background-image: url(../img/home_bubble.png);
+    background-image: url(../img/home_bubble.webp);
     background-size: 100% 100%;
     background-position: center;
     background-repeat: no-repeat;
@@ -265,7 +390,7 @@ a{
     font-weight: 800;
     letter-spacing: 0.1em;
     background-color: #6B69A6;
-    background-image: url(../img/pattern.png);
+    background-image: url(../img/pattern.webp);
     background-size: 130%;
     background-position: center;
     background-repeat: no-repeat;
@@ -274,6 +399,14 @@ a{
     -webkit-clip-path: polygon(0 12%, 96% 0, 100% 100%, 0 100%);
 }
 
+/* ホーム画面:吹き出しのタイピング表示（レイアウトを固定してラグを防止） */
+.home_bubble_text .char {
+    visibility: hidden;
+}
+
+.home_bubble_text .char.is-shown {
+    visibility: visible;
+}
 
 /* -------------------------------------------- */
 /* ▼ボトムナビ */
@@ -585,7 +718,7 @@ body.search {
     line-height: 1.8;
     letter-spacing: 0.04em;
     text-align: left;
-    background-image: url(../img/search_bubble.png);
+    background-image: url(../img/search_bubble.webp);
     background-size: 100% 100%;
     background-position: center;
     background-repeat: no-repeat;
@@ -638,7 +771,7 @@ body.search {
     font-weight: 800;
     letter-spacing: 0.1em;
     background-color: #6B69A6;
-    background-image: url(../img/pattern.png);
+    background-image: url(../img/pattern.webp);
     background-size: 130%;
     background-position: center;
     background-repeat: no-repeat;
@@ -812,7 +945,7 @@ body.search {
     letter-spacing: 0.18em;
     color: #F0F0E3;
     background-color: #6B69A6;
-    background-image: url(../img/pattern.png);
+    background-image: url(../img/pattern.webp);
     background-size: 130%;
     background-position: center;
     background-repeat: no-repeat;
@@ -974,4 +1107,12 @@ body.search {
     .ar_ghost_img {
         animation: none;
     }
+}
+
+/* -------------------------------------------- */
+/* ▼フォント読み込み中は文字だけ隠す（画像・レイアウトはそのまま） */
+/* -------------------------------------------- */
+html.font-loading body *:not(img):not(video):not(svg):not(path):not(circle) {
+    color: transparent !important;
+    text-shadow: none !important;
 }

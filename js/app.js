@@ -1,3 +1,28 @@
+// ------------------------------------------------
+// フォント(sicprintempspetit)の読み込み完了を待つ
+//  - 画面にある文字に必要な分だけを先に取得させる
+//  - 4秒待っても届かなければ待たずに表示（フォントは届き次第あとから反映）
+// ------------------------------------------------
+const fontReady = (function waitForFont() {
+  const root = document.documentElement;
+  const done = () => root.classList.remove('font-loading');
+
+  if (!document.fonts || !document.fonts.load) {
+    done();
+    return Promise.resolve();
+  }
+
+  const text = document.body ? document.body.textContent : '';
+  const loading = Promise.all([
+    document.fonts.load('400 1em sicprintempspetit', text),
+    document.fonts.load('600 1em sicprintempspetit', text),
+    document.fonts.load('800 1em sicprintempspetit', text)
+  ]).catch(() => {});
+  const timeout = new Promise((resolve) => setTimeout(resolve, 4000));
+
+  return Promise.race([loading, timeout]).then(done);
+})();
+
 // Service Worker を登録してPWA機能を有効にします。
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
@@ -456,4 +481,87 @@ function updateSway(timestamp) {
   }
 
   renderStep(0);
+})();
+
+// ------------------------------------------------
+// ホーム画面:吹き出しのセリフを1文字ずつタイピング風に表示
+// ------------------------------------------------
+(function initHomeBubbleTyping() {
+  const textEl = document.querySelector('.home_bubble_text');
+  if (!textEl) return; // home.html 以外では何もしない
+
+  const startDelay = 800;   // 表示開始までの待ち時間（ms）
+  const typingSpeed = 95;   // 1文字あたりのタイピング間隔（ms）
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // HTMLタグ（<span>や<br>）を維持したまま1文字ずつspan化
+  function prepareChars(sourceNode, targetParent) {
+    sourceNode.childNodes.forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        Array.from(node.textContent).forEach((char) => {
+          const span = document.createElement('span');
+          span.className = 'char';
+          span.textContent = char;
+          targetParent.appendChild(span);
+        });
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        if (node.tagName === 'BR') {
+          targetParent.appendChild(document.createElement('br'));
+        } else {
+          const clone = node.cloneNode(false);
+          targetParent.appendChild(clone);
+          prepareChars(node, clone);
+        }
+      }
+    });
+  }
+
+  const source = document.createElement('div');
+  source.innerHTML = textEl.innerHTML;
+
+  const fragment = document.createDocumentFragment();
+  prepareChars(source, fragment);
+
+  textEl.innerHTML = '';
+  textEl.appendChild(fragment);
+
+  const charEls = Array.from(textEl.querySelectorAll('.char'));
+
+  // 動きを減らす設定の場合は、タイピングせず最初から全文表示
+  if (prefersReducedMotion) {
+    charEls.forEach((el) => el.classList.add('is-shown'));
+    return;
+  }
+
+  let index = 0;
+  let timer = null;
+
+  function typeChar() {
+    if (index >= charEls.length) {
+      timer = null;
+      return;
+    }
+    charEls[index].classList.add('is-shown');
+    index += 1;
+    timer = setTimeout(typeChar, typingSpeed);
+  }
+
+  function start() {
+    timer = setTimeout(typeChar, startDelay);
+  }
+
+  // フォントが表示できる状態になってからタイピング開始
+  fontReady.then(start);
+
+  // 画面を離れた/戻ったときに止まったままにならないよう、未完了なら続きから再開
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    } else if (!timer && index < charEls.length) {
+      timer = setTimeout(typeChar, typingSpeed);
+    }
+  });
 })();
