@@ -43,6 +43,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Adobe Fonts(CSS・フォント)は「キャッシュを先に返し、裏で更新」する
+  // ※CSSの<link>は opaque レスポンスになるので、このホストだけ opaque も保存する
+  const url = new URL(event.request.url);
+  if (url.hostname === 'use.typekit.net' || url.hostname === 'p.typekit.net') {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          const network = fetch(event.request).then((response) => {
+            if (response && (response.status === 200 || response.type === 'opaque')) {
+              cache.put(event.request, response.clone());
+            }
+            return response;
+          }).catch(() => cached);
+          return cached || network;
+        })
+      )
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {
       if (!response || response.status !== 200 || response.type === 'opaque') return response;

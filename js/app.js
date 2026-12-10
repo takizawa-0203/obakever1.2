@@ -1,27 +1,8 @@
 // ------------------------------------------------
 // フォント(sicprintempspetit)の読み込み完了を待つ
-//  - 画面にある文字に必要な分だけを先に取得させる
-//  - 4秒待っても届かなければ待たずに表示（フォントは届き次第あとから反映）
+//  - 各HTMLの <head> で用意した Promise（Adobe Fonts の active/inactive で解決、5秒で強制解決）
 // ------------------------------------------------
-const fontReady = (function waitForFont() {
-  const root = document.documentElement;
-  const done = () => root.classList.remove('font-loading');
-
-  if (!document.fonts || !document.fonts.load) {
-    done();
-    return Promise.resolve();
-  }
-
-  const text = document.body ? document.body.textContent : '';
-  const loading = Promise.all([
-    document.fonts.load('400 1em sicprintempspetit', text),
-    document.fonts.load('600 1em sicprintempspetit', text),
-    document.fonts.load('800 1em sicprintempspetit', text)
-  ]).catch(() => {});
-  const timeout = new Promise((resolve) => setTimeout(resolve, 4000));
-
-  return Promise.race([loading, timeout]).then(done);
-})();
+const fontReady = window.fontReady || Promise.resolve();
 
 // Service Worker を登録してPWA機能を有効にします。
 if ('serviceWorker' in navigator) {
