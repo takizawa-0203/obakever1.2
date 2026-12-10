@@ -281,21 +281,21 @@ function updateSway(timestamp) {
   const steps = [
     {
       step: 1,
-      img: 'img/tutorial_step1.png',
+      img: 'img/tutorial_step1.webp',
       alt: '端末を持って会場内を見渡しているイラスト',
       html: '端末を持って<span class="tutorial_highlight">会場内を見渡して</span>みよう！',
       buttonText: '次へ'
     },
     {
       step: 2,
-      img: 'img/tutorial_step2.png',
+      img: 'img/tutorial_step2.webp',
       alt: '怪しいカゲを照準に合わせるイラスト',
       html: '<span class="tutorial_highlight">あやしいカゲ</span>を発見したら撮影しよう！',
       buttonText: '次へ'
     },
     {
       step: 3,
-      img: 'img/tutorial_step3.png',
+      img: 'img/tutorial_step3.webp',
       alt: 'シャッターボタンを押して撮影するイラスト',
       html: 'スキャンして<span class="tutorial_highlight">研究所に報告</span>しよう！',
       buttonText: '閉じる'
@@ -355,7 +355,7 @@ function updateSway(timestamp) {
     }
   }
 
-  // .voice_content が消えた15秒後にARオバケを表示
+  // .voice_content が消えた8秒後にARオバケを表示
   function scheduleArGhostAfterVoiceHide() {
     if (arSpawnTimer) {
       clearTimeout(arSpawnTimer);
@@ -410,7 +410,7 @@ function updateSway(timestamp) {
     const charEls = Array.from(searchTextEl.querySelectorAll('.char'));
 
     let index = 0;
-    const typingSpeed = 95; // 1文字あたりのタイピング間隔（ms）
+    const typingSpeed = 65; // 1文字あたりのタイピング間隔（ms）
 
     function typeChar() {
       if (index < charEls.length) {
@@ -471,8 +471,8 @@ function updateSway(timestamp) {
   const textEl = document.querySelector('.home_bubble_text');
   if (!textEl) return; // home.html 以外では何もしない
 
-  const startDelay = 800;   // 表示開始までの待ち時間（ms）
-  const typingSpeed = 95;   // 1文字あたりのタイピング間隔（ms）
+  const startDelay = 500;   // 表示開始までの待ち時間（ms）
+  const typingSpeed = 65;   // 1文字あたりのタイピング間隔（ms）
   const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // HTMLタグ（<span>や<br>）を維持したまま1文字ずつspan化
