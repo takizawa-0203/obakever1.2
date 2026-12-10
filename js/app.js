@@ -210,7 +210,7 @@ function updateSway(timestamp) {
     startTime = null;
     rafId = requestAnimationFrame(updateSway);
   }
-  
+
   function stopSway() {
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
@@ -359,7 +359,7 @@ function updateSway(timestamp) {
       if (arGhostLayer) {
         arGhostLayer.classList.add('is-active');
       }
-    }, 15000);
+    }, 8500);
   }
 
   // HTMLタグ（<span class="search_highlight">や<br>）を維持したまま1文字ずつspan化

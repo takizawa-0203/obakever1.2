@@ -866,6 +866,35 @@ body.search {
     height: 100%;
 }
 
+/* オバケ画像本体：少しだけ控えめな影＋発光 */
+.ar_ghost_img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: auto;
+    display: block;
+    filter:
+        drop-shadow(0 0 12px rgba(255, 196, 92, 0.35))
+        drop-shadow(0 6px 8px rgba(0, 0, 0, 0.22));
+    transform-origin: 50% 85%;
+    animation: ghostUnstableSway 5.4s ease-in-out infinite;
+}
+
+/* オバケの真下にうっすら落ちる影 */
+.ar_ghost_shadow {
+    position: absolute;
+    left: 50%;
+    bottom: -7%;
+    z-index: 0;
+    width: 57%;
+    height: 20px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0) 72%);
+    filter: blur(3px);
+    pointer-events: none;
+}
+
 /* 足元のARリング（床面パース風に少し潰す） */
 .ar_floor_ring {
     position: absolute;
@@ -891,6 +920,7 @@ body.search {
     max-width: 300px;
     transform: translate(-50%, -50%) scale(0.86);
     transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity: 0.8;
 }
 
 .ar_ghost_layer.is-active .ar_ghost_sway {
@@ -906,7 +936,7 @@ body.search {
         drop-shadow(0 0 14px rgba(255, 196, 92, 0.45))
         drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
     transform-origin: 50% 85%;
-    animation: ghostUnstableSway 3.4s ease-in-out infinite;
+    animation: ghostUnstableSway 5.4s ease-in-out infinite;
 }
 
 .ar_ghost_layer:not(.is-active) .ar_ghost_img {
