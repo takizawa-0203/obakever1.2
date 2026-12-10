@@ -72,20 +72,100 @@ if ('serviceWorker' in navigator) {
 })();
 
 // ------------------------------------------------
-// サーチ画面:ARオバケの不安定な左右揺れ＋出現制御
+// サーチ画面:ARオバケの不安定な左右揺れ＋ジャイロ連動
 // ------------------------------------------------
-(function initArGhost() {
+const arGhostController = (function initArGhost() {
   const layer = document.getElementById('ar_ghost_layer');
-  if (!layer) return;
+  if (!layer) {
+    return {
+      requestGyroPermission: async () => false,
+      startSway: () => {},
+      stopSway: () => {}
+    };
+  }
 
   const swayEl = layer.querySelector('.ar_ghost_sway') || layer.querySelector('.ar_ghost_img');
-  if (!swayEl) return;
+  if (!swayEl) {
+    return {
+      requestGyroPermission: async () => false,
+      startSway: () => {},
+      stopSway: () => {}
+    };
+  }
 
   const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   let rafId = null;
   let startTime = null;
+  let isListeningGyro = false;
 
-  // オバケらしい不安定な左右揺れ（複数の波を重ねて不規則感を出す）
+  // 基準角度（最初に取得した傾きをゼロ基準にして、会場での持ち方によらず自然に動かす）
+  let baseBeta = null;
+  let baseGamma = null;
+
+  // 目標オフセットと現在のスムーズ追従オフセット（px）
+  let targetGyroX = 0;
+  let targetGyroY = 0;
+  let currentGyroX = 0;
+  let currentGyroY = 0;
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
+
+  function handleDeviceOrientation(event) {
+    if (event.gamma === null || event.beta === null) return;
+
+    // 初回値を基準として記録
+    if (baseGamma === null) baseGamma = event.gamma;
+    if (baseBeta === null) baseBeta = event.beta;
+
+    // 左右の傾き（-35度〜+35度の範囲に制限）
+    const deltaGamma = clamp(event.gamma - baseGamma, -35, 35);
+    // 前後の傾き（-25度〜+25度の範囲に制限）
+    const deltaBeta = clamp(event.beta - baseBeta, -25, 25);
+
+    // 端末を右に傾けたらオバケは左へ流れて「奥行き/空間固定感」を出す
+    targetGyroX = -(deltaGamma / 35) * 48; // 最大 ±48px
+    targetGyroY = -(deltaBeta / 25) * 28;  // 最大 ±28px
+  }
+
+  function bindOrientationListener() {
+    if (isListeningGyro) return;
+    window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+    isListeningGyro = true;
+  }
+
+  // ユーザー操作（タップ）から呼ぶことで iOS Safari でも許可ダイアログを出せる
+  async function requestGyroPermission() {
+    if (prefersReducedMotion || typeof window.DeviceOrientationEvent === 'undefined') {
+      return false;
+    }
+
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      try {
+        const permissionState = await DeviceOrientationEvent.requestPermission();
+        if (permissionState === 'granted') {
+          baseBeta = null;
+          baseGamma = null;
+          bindOrientationListener();
+          return true;
+        }
+        return false;
+      } catch (error) {
+        console.warn('DeviceOrientation permission error:', error);
+        return false;
+      }
+    }
+
+    // iOS 13未満や Android / PC など requestPermission 不要な環境
+    baseBeta = null;
+    baseGamma = null;
+    bindOrientationListener();
+    return true;
+  }
+
+  // オバケらしい不安定な左右揺れ + ジャイロの視差オフセット
   function updateSway(timestamp) {
     if (!layer.classList.contains('is-active')) {
       rafId = null;
@@ -93,18 +173,25 @@ if ('serviceWorker' in navigator) {
     }
 
     if (startTime === null) startTime = timestamp;
-    const elapsed = (timestamp - startTime) / 1000; // 経過秒数
+    const elapsed = (timestamp - startTime) / 1000;
 
     // ゆったりした左右のうねり + 少し速いふらつき + 微細な震え
     const slowWave = Math.sin(elapsed * 1.45) * 14;
     const midFlutter = Math.sin(elapsed * 3.1 + 0.8) * 6.5;
     const jitter = Math.sin(elapsed * 7.7) * Math.max(0, Math.sin(elapsed * 0.9)) * 2.5;
 
-    const x = slowWave + midFlutter + jitter;
-    const y = Math.cos(elapsed * 2.2) * 5 + Math.sin(elapsed * 4.6) * 1.8;
+    const swayX = slowWave + midFlutter + jitter;
+    const swayY = Math.cos(elapsed * 2.2) * 5 + Math.sin(elapsed * 4.6) * 1.8;
     const rotate = (slowWave * 0.26) + (midFlutter * 0.35);
 
-    swayEl.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rotate.toFixed(2)}deg)`;
+    // ジャイロの値をなめらかに追従させる
+    currentGyroX += (targetGyroX - currentGyroX) * 0.1;
+    currentGyroY += (targetGyroY - currentGyroY) * 0.1;
+
+    const totalX = swayX + currentGyroX;
+    const totalY = swayY + currentGyroY;
+
+    swayEl.style.transform = `translate3d(${totalX.toFixed(2)}px, ${totalY.toFixed(2)}px, 0) rotate(${rotate.toFixed(2)}deg)`;
 
     rafId = requestAnimationFrame(updateSway);
   }
@@ -125,10 +212,11 @@ if ('serviceWorker' in navigator) {
       rafId = null;
     }
     startTime = null;
+    currentGyroX = 0;
+    currentGyroY = 0;
     swayEl.style.transform = '';
   }
 
-  // .is-active の付与・解除を監視してアニメーションを連動
   const observer = new MutationObserver(() => {
     if (layer.classList.contains('is-active')) {
       startSway();
@@ -146,6 +234,12 @@ if ('serviceWorker' in navigator) {
       startSway();
     }
   });
+
+  return {
+    requestGyroPermission,
+    startSway,
+    stopSway
+  };
 })();
 
 // ------------------------------------------------
@@ -327,7 +421,9 @@ if ('serviceWorker' in navigator) {
     }, 1000);
   }
 
-  function closeTutorial() {
+  async function closeTutorial() {
+    // チュートリアルを閉じるタップ操作に合わせてジャイロ利用許可を要求
+    await arGhostController.requestGyroPermission();
     overlay.hidden = true;
     playVoiceMessage();
   }
