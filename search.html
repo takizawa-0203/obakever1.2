@@ -65,6 +65,9 @@
     <!-- ARオバケ表示レイヤー -->
     <div id="ar_ghost_layer" class="ar_ghost_layer" aria-hidden="true">
         <div class="ar_ghost_stage">
+            <!-- 出現時の「!!」バッジ -->
+            <img src="img/search_ex.png" alt="" class="ar_ghost_ex" aria-hidden="true">
+
             <!-- 足元のARサークル（床に置かれている感を出す） -->
             <div class="ar_floor_ring"></div>
 
@@ -94,18 +97,21 @@
             </span>
             <span class="search_mission_text">
                 <small>MISSION</small>
-                怪しいカゲをさがす
+                あやしいカゲをさがす
             </span>
         </div>
 
         <!-- 照準 -->
         <div class="search_reticle" aria-hidden="true">
             <svg viewBox="0 0 260 260">
-                <g fill="none" stroke="#f0f0e3" stroke-width="4" stroke-linecap="round" opacity=".9">
-                    <path d="M16 90 A125 125 0 0 1 68 30"/>
-                    <path d="M244 90 A125 125 0 0 0 192 30"/>
-                    <path d="M16 170 A125 125 0 0 0 68 230"/>
-                    <path d="M244 170 A125 125 0 0 1 192 230"/>
+                <g fill="none" stroke="#f0f0e3" stroke-width="5" stroke-linecap="round" opacity=".9">
+                    <path d="M14 98 A125 130 0 0 1 76 26"/>
+                    <!-- 右上 -->
+                    <path d="M246 98 A125 130 0 0 0 184 26"/>
+                    <!-- 左下 -->
+                    <path d="M14 162 A125 130 0 0 0 76 234"/>
+                    <!-- 右下 -->
+                    <path d="M246 162 A125 130 0 0 1 184 234"/>
                 </g>
                 <circle cx="130" cy="130" r="22" fill="rgba(255,255,255,.15)" stroke="#f0f0e3" stroke-width="2.5"/>
                 <path d="M130 116c1 8 5 12 13 14-8 2-12 6-13 14-1-8-5-12-13-14 8-2 12-6 13-14Z" fill="#f0f0e3"/>
@@ -126,7 +132,7 @@
                     <img src="img/search_bubble_icon.png" alt="" aria-hidden="true">
                 </span>
                 <span class="search_bubble_box">
-                    <p id="search_text"><span class="search_highlight">怪しいカゲ</span>がないか<br>あたりを見渡してみよう…</p>
+                    <p id="search_text"><span class="search_highlight">あやしいカゲ</span>がないか<br>あたりを見渡してみよう…</p>
                 </span>
             </div>    
         </div>

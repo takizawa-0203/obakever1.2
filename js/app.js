@@ -166,7 +166,8 @@ const arGhostController = (function initArGhost() {
     bindOrientationListener();
     return true;
   }
-function updateSway(timestamp) {
+
+  function updateSway(timestamp) {
     if (!layer.classList.contains('is-active')) {
       rafId = null;
       return;
@@ -270,10 +271,16 @@ function updateSway(timestamp) {
   const nextBtn = document.getElementById('tutorial_next');
   const nextBtnLabel = nextBtn ? nextBtn.querySelector('span') : null;
 
-  // セリフ吹き出し関連の要素
+  // セリフ吹き出し・ミッション札関連の要素
   const voiceContent = document.querySelector('.voice_content');
   const searchTextEl = document.getElementById('search_text');
   const originalVoiceHtml = searchTextEl ? searchTextEl.innerHTML : '';
+  const spottedVoiceHtml = '<span class="search_highlight">カゲ</span>が見えた！撮影して！';
+
+  const missionEl = document.querySelector('.search_mission');
+  const missionTextEl = document.querySelector('.search_mission_text');
+  const originalMissionHtml = missionTextEl ? missionTextEl.innerHTML : '';
+  const spottedMissionHtml = '<small>MISSION</small>あやしいカゲを撮影';
 
   // ARオバケ表示レイヤー
   const arGhostLayer = document.getElementById('ar_ghost_layer');
@@ -302,11 +309,20 @@ function updateSway(timestamp) {
     }
   ];
 
+  const typingSpeed = 65;                  // 1文字あたりのタイピング間隔（ms）
+  const bubbleFadeInWait = 800;            // 吹き出しフェードイン完了を待つ時間（ms）
+  const hideAfterFinishMs = 5500;          // 打ち終わりからフェードアウトまでの待ち時間（ms）
+  const spottedDelayMs = 1500;             // 影が見えてからセリフ表示開始までの待ち時間（ms）
+  const missionHideAfterSpottedMs = 1000;  // 影が見えてからはじめのミッション札を消すまでの待ち時間（ms）
+
   let currentIndex = 0;
   let showTimer = null;
   let typingTimer = null;
   let hideTimer = null;
   let arSpawnTimer = null;
+  let spottedVoiceTimer = null;
+  let missionHideTimer = null;
+  let missionSlideTimer = null;
   let rafId = null;
 
   function renderStep(index) {
@@ -339,33 +355,38 @@ function updateSway(timestamp) {
       clearTimeout(arSpawnTimer);
       arSpawnTimer = null;
     }
+    if (spottedVoiceTimer) {
+      clearTimeout(spottedVoiceTimer);
+      spottedVoiceTimer = null;
+    }
+    if (missionHideTimer) {
+      clearTimeout(missionHideTimer);
+      missionHideTimer = null;
+    }
+    if (missionSlideTimer) {
+      clearTimeout(missionSlideTimer);
+      missionSlideTimer = null;
+    }
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
   }
 
-  function resetArGhost() {
-    if (arSpawnTimer) {
-      clearTimeout(arSpawnTimer);
-      arSpawnTimer = null;
+  // ミッション札を右からスライド＆フェードインさせる
+  function slideInMission(nextHtml) {
+    if (!missionEl) return;
+    if (missionTextEl && typeof nextHtml === 'string') {
+      missionTextEl.innerHTML = nextHtml;
     }
-    if (arGhostLayer) {
-      arGhostLayer.classList.remove('is-active');
-    }
+    void missionEl.offsetWidth;
+    missionEl.classList.add('is-slide-in');
   }
 
-  // .voice_content が消えた8秒後にARオバケを表示
-  function scheduleArGhostAfterVoiceHide() {
-    if (arSpawnTimer) {
-      clearTimeout(arSpawnTimer);
-      arSpawnTimer = null;
-    }
-    arSpawnTimer = setTimeout(() => {
-      if (arGhostLayer) {
-        arGhostLayer.classList.add('is-active');
-      }
-    }, 8500);
+  // ミッション札を右へスライド＆フェードアウトさせる
+  function slideOutMission() {
+    if (!missionEl) return;
+    missionEl.classList.remove('is-slide-in');
   }
 
   // HTMLタグ（<span class="search_highlight">や<br>）を維持したまま1文字ずつspan化
@@ -390,16 +411,25 @@ function updateSway(timestamp) {
     });
   }
 
-  // 1秒後に0.8秒でふわっと表示 → 1文字ずつタイピング → 打ち終わりから6秒後に非表示 → その15秒後にオバケ表示
-  function playVoiceMessage() {
+  // 吹き出しをフェードインさせたあと、1文字ずつタイピングし、打ち終わりから一定時間後にフェードアウト
+  function runTypedMessage(htmlContent, { onThreeQuarter, onFinished } = {}) {
     if (!voiceContent || !searchTextEl) return;
 
-    clearVoiceTimers();
-    resetArGhost();
-    voiceContent.classList.remove('is-visible');
+    if (typingTimer) {
+      clearTimeout(typingTimer);
+      typingTimer = null;
+    }
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
 
     const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = originalVoiceHtml;
+    tempDiv.innerHTML = htmlContent;
 
     const fragment = document.createDocumentFragment();
     prepareChars(tempDiv, fragment);
@@ -408,31 +438,122 @@ function updateSway(timestamp) {
     searchTextEl.appendChild(fragment);
 
     const charEls = Array.from(searchTextEl.querySelectorAll('.char'));
-
+    const threeQuarterIndex = Math.ceil((charEls.length * 3) / 4);
+    let threeQuarterTriggered = false;
     let index = 0;
-    const typingSpeed = 65; // 1文字あたりのタイピング間隔（ms）
 
     function typeChar() {
       if (index < charEls.length) {
         charEls[index].classList.add('is-shown');
         index += 1;
+
+        if (!threeQuarterTriggered && index >= threeQuarterIndex) {
+          threeQuarterTriggered = true;
+          if (typeof onThreeQuarter === 'function') {
+            onThreeQuarter();
+          }
+        }
+
         typingTimer = setTimeout(typeChar, typingSpeed);
       } else {
-        // すべて打ち終わったら6秒後にふわっと消す
         hideTimer = setTimeout(() => {
           voiceContent.classList.remove('is-visible');
-          scheduleArGhostAfterVoiceHide();
-        }, 6000);
+          if (typeof onFinished === 'function') {
+            onFinished();
+          }
+        }, hideAfterFinishMs);
       }
     }
 
-    // 1秒後にふわっと表示を開始し、0.8秒かけて表示しきったあとにタイピング開始
+    voiceContent.classList.add('is-visible');
+    typingTimer = setTimeout(() => {
+      rafId = requestAnimationFrame(typeChar);
+    }, bubbleFadeInWait);
+  }
+
+  // オバケの影が見えて1.5秒後にセリフをフェードイン → 文字が3/4見えたタイミングで新しいミッション札をスライドイン
+  function startSpottedVoiceSequence() {
+    if (!voiceContent || !searchTextEl) return;
+
+    if (spottedVoiceTimer) {
+      clearTimeout(spottedVoiceTimer);
+      spottedVoiceTimer = null;
+    }
+
+    spottedVoiceTimer = setTimeout(() => {
+      spottedVoiceTimer = null;
+      voiceContent.classList.remove('is-visible');
+      void voiceContent.offsetWidth;
+
+      runTypedMessage(spottedVoiceHtml, {
+        onThreeQuarter: () => {
+          slideInMission(spottedMissionHtml);
+        }
+      });
+    }, spottedDelayMs);
+  }
+
+  function resetArGhost() {
+    if (arSpawnTimer) {
+      clearTimeout(arSpawnTimer);
+      arSpawnTimer = null;
+    }
+    if (spottedVoiceTimer) {
+      clearTimeout(spottedVoiceTimer);
+      spottedVoiceTimer = null;
+    }
+    if (missionHideTimer) {
+      clearTimeout(missionHideTimer);
+      missionHideTimer = null;
+    }
+    if (arGhostLayer) {
+      arGhostLayer.classList.remove('is-active');
+    }
+    if (missionTextEl && originalMissionHtml) {
+      missionTextEl.innerHTML = originalMissionHtml;
+    }
+  }
+
+  // .voice_content が消えた8.5秒後にARオバケを表示し、1秒後に最初のミッション札を右へ消す＋1.5秒後にセリフ開始
+  function scheduleArGhostAfterVoiceHide() {
+    if (arSpawnTimer) {
+      clearTimeout(arSpawnTimer);
+      arSpawnTimer = null;
+    }
+    arSpawnTimer = setTimeout(() => {
+      if (arGhostLayer) {
+        arGhostLayer.classList.add('is-active');
+      }
+      if (missionHideTimer) {
+        clearTimeout(missionHideTimer);
+      }
+      missionHideTimer = setTimeout(() => {
+        missionHideTimer = null;
+        slideOutMission();
+      }, missionHideAfterSpottedMs);
+      startSpottedVoiceSequence();
+    }, 8500);
+  }
+
+  function playVoiceMessage() {
+    if (!voiceContent || !searchTextEl) return;
+
+    clearVoiceTimers();
+    resetArGhost();
+    voiceContent.classList.remove('is-visible');
+    slideOutMission();
+
+    // 0.3秒後にふわっと表示を開始し、表示から2.6秒後に最初のミッション札をスライドイン
     showTimer = setTimeout(() => {
-      voiceContent.classList.add('is-visible');
-      typingTimer = setTimeout(() => {
-        rafId = requestAnimationFrame(typeChar);
-      }, 800);
-    }, 1000);
+      missionSlideTimer = setTimeout(() => {
+        missionSlideTimer = null;
+        slideInMission(originalMissionHtml);
+      }, 2600);
+
+      runTypedMessage(originalVoiceHtml, {
+        onFinished: scheduleArGhostAfterVoiceHide
+      });
+    }, 300);
   }
 
   async function closeTutorial() {
@@ -471,8 +592,8 @@ function updateSway(timestamp) {
   const textEl = document.querySelector('.home_bubble_text');
   if (!textEl) return; // home.html 以外では何もしない
 
-  const startDelay = 500;   // 表示開始までの待ち時間（ms）
-  const typingSpeed = 65;   // 1文字あたりのタイピング間隔（ms）
+  const startDelay = 200;   // 表示開始までの待ち時間（ms）
+  const typingSpeed = 50;   // 1文字あたりのタイピング間隔（ms）
   const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // HTMLタグ（<span>や<br>）を維持したまま1文字ずつspan化

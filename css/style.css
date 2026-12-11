@@ -587,8 +587,18 @@ body.search {
     right: 20px;
     display: flex;
     align-items: center;
+    opacity: 0;
+    transform: translate3d(120%, 0, 0);
+    will-change: transform, opacity;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease-out;
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4));
 }
+
+.search_mission.is-slide-in {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
 .search_mission_icon {
     position: relative;
     z-index: 1;
@@ -607,6 +617,26 @@ body.search {
     width: 35px;
     height: auto;
     rotate: -45deg;
+}
+
+.search_mission_text {
+    position: relative;
+    isolation: isolate; /* 疑似要素を背景の上・文字の下に重ねる */
+    display: block;
+    padding: 9px 20px 9px 30px;
+    color: #f0f0e3;
+    font-size: 1.4rem;
+    letter-spacing: 0.02em;
+    font-weight: 800;
+    line-height: 1.4;
+    background: #28AF99;
+    clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
+    opacity: 1;
+    transition: opacity 0.25s ease;
+}
+
+.search_mission_text.is-fading {
+    opacity: 0;
 }
 
 /* 内側の白ライン(アイコン) */
@@ -666,9 +696,32 @@ body.search {
     left: 50%;
     top: 43%;
     width: 65%;
+    height: auto;
     transform: translate(-50%, -52%);
 }
+
+.search_reticle g {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: scaleLoop 1.5s ease-in-out infinite;
+}
+
+@keyframes scaleLoop {
+  0% {
+    transform: scale(1);
+    animation-timing-function: ease-out; /* 拡大はゆっくり減速しながら */
+  }
+  75% {
+    transform: scale(1.07);
+    animation-timing-function: ease-in;  /* 戻りは一気に加速して */
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .search_reticle svg { width: 100%; height: auto; display: block; }
+
 
 
 /* シャッターボタン */
@@ -728,7 +781,7 @@ body.search {
     visibility: hidden;
     pointer-events: none;
     will-change: opacity, transform;
-    transition: opacity 0.8s ease-out, transform 0.8s ease-out, visibility 0.8s ease-out;
+    transition: opacity 0.7s ease-out, transform 0.7s ease-out, visibility 0.7s ease-out;
 }
 
 .voice_content.is-visible {
@@ -747,8 +800,20 @@ body.search {
 }
 
 /* セリフ */
-.search_bubble{
+.search_bubble {
     display: flex;
+    align-items: center;
+}
+
+.search_bubble_box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-height: 58px;
+}
+
+#search_text {
+    margin: 0;
 }
 
 .search_bubble_name{
@@ -1108,6 +1173,154 @@ body.search {
         animation: none;
     }
 }
+
+/* ARオバケ出現時の「!!」バッジ（自然な拡大・4回の脈動・90%からすっとフェードアウト） */
+.ar_ghost_ex {
+    position: absolute;
+    left: 3%;
+    top: 18%;
+    z-index: 3;
+    width: 40%;
+    max-width: 136px;
+    height: auto;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.25) rotate(-14deg);
+    transform-origin: 65% 75%;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+    will-change: transform, opacity, filter;
+}
+
+.ar_ghost_layer.is-active .ar_ghost_ex {
+    animation: exLifecycle 13s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 0〜2%: 待機 / 2〜7%: 自然な拡大 / 7〜90%: 脈動4回 / 90〜100%: すっとフェードアウト */
+@keyframes exLifecycle {
+    0%, 2% {
+        opacity: 0;
+        transform: scale(0.25) rotate(-14deg);
+        filter:
+            drop-shadow(0 0 0 rgba(235, 30, 90, 0))
+            drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+    }
+    2.8% {
+        opacity: 1;
+    }
+    4.8% {
+        opacity: 1;
+        transform: scale(1.14) rotate(-3.5deg);
+        filter:
+            drop-shadow(0 0 10px rgba(235, 30, 90, 0.32))
+            drop-shadow(0 0 5px rgba(240, 240, 227, 0.35))
+            drop-shadow(0 5px 10px rgba(0, 0, 0, 0.32));
+    }
+    5.9% {
+        opacity: 1;
+        transform: scale(0.97) rotate(-7.5deg);
+    }
+    7% {
+        opacity: 1;
+        transform: scale(1) rotate(-6deg);
+        filter:
+            drop-shadow(0 0 5px rgba(235, 30, 90, 0.18))
+            drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+    }
+
+    /* 1回目の脈動（7%〜27.75%） */
+    12.2% {
+        opacity: 1;
+        transform: scale(1.025) rotate(-4.8deg);
+    }
+    17.4% {
+        opacity: 1;
+        transform: scale(0.99) rotate(-6.8deg);
+    }
+    22.6% {
+        opacity: 1;
+        transform: scale(1.015) rotate(-5.4deg);
+    }
+    27.75% {
+        opacity: 1;
+        transform: scale(1) rotate(-6deg);
+    }
+
+    /* 2回目の脈動（27.75%〜48.5%） */
+    32.9% {
+        opacity: 1;
+        transform: scale(1.025) rotate(-4.8deg);
+    }
+    38.1% {
+        opacity: 1;
+        transform: scale(0.99) rotate(-6.8deg);
+    }
+    43.3% {
+        opacity: 1;
+        transform: scale(1.015) rotate(-5.4deg);
+    }
+    48.5% {
+        opacity: 1;
+        transform: scale(1) rotate(-6deg);
+    }
+
+    /* 3回目の脈動（48.5%〜69.25%） */
+    53.7% {
+        opacity: 1;
+        transform: scale(1.025) rotate(-4.8deg);
+    }
+    58.9% {
+        opacity: 1;
+        transform: scale(0.99) rotate(-6.8deg);
+    }
+    64.1% {
+        opacity: 1;
+        transform: scale(1.015) rotate(-5.4deg);
+    }
+    69.25% {
+        opacity: 1;
+        transform: scale(1) rotate(-6deg);
+    }
+
+    /* 4回目の脈動（69.25%〜90%） */
+    74.4% {
+        opacity: 1;
+        transform: scale(1.025) rotate(-4.8deg);
+    }
+    79.6% {
+        opacity: 1;
+        transform: scale(0.99) rotate(-6.8deg);
+    }
+    84.8% {
+        opacity: 1;
+        transform: scale(1.015) rotate(-5.4deg);
+    }
+    95% {
+        opacity: 1;
+        transform: scale(1) rotate(-6deg);
+        filter:
+            drop-shadow(0 0 5px rgba(235, 30, 90, 0.18))
+            drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+    }
+
+    /* 90%〜100%: すっとフェードアウト */
+    100% {
+        opacity: 0;
+        transform: scale(1) rotate(-6deg);
+        filter:
+            drop-shadow(0 0 0 rgba(235, 30, 90, 0))
+            drop-shadow(0 4px 8px rgba(0, 0, 0, 0));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ar_ghost_layer.is-active .ar_ghost_ex {
+        animation: none;
+        opacity: 0;
+    }
+}
+
+
+脈動の間隔をもう少し詰めて回数を増やしたい、あるいは逆にゆったりさせたい場合は、ここを微調整してみてください。
 
 /* -------------------------------------------- */
 /* ▼フォント読み込み中は文字だけ隠す（画像・レイアウトはそのまま） */
