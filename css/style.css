@@ -1683,8 +1683,8 @@ body.search {
 /* -------------------------------------------- */
 /* ▼スキャン画面*/
 /* -------------------------------------------- */
-. scan{
-    background-image: url(../img/back_start.webp);
+.scan{
+    background-image: url(../img/back_scan.png);
 }
 
 
