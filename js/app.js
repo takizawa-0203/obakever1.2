@@ -277,7 +277,27 @@ const arGhostController = (function initArGhost() {
   const LAB_PAGE_URL = 'scan.html';
   const sendBtn = document.getElementById('shutter_next_btn');
   const cameraVideo = document.getElementById('camera');
+  const resultPhoto = document.getElementById('result_photo');
   let isSending = false;
+
+  // シャッターを押した瞬間のカメラ映像を、結果カードの写真（canvas）に描き写す
+  function captureResultPhoto() {
+    if (!resultPhoto || !cameraVideo || !cameraVideo.videoWidth) return;
+    try {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.max(1, Math.round(resultPhoto.offsetWidth * dpr));
+      const ch = Math.max(1, Math.round(resultPhoto.offsetHeight * dpr));
+      resultPhoto.width = cw;
+      resultPhoto.height = ch;
+      const vw = cameraVideo.videoWidth;
+      const vh = cameraVideo.videoHeight;
+      // object-fit: cover と同じ要領で、中央を切り出して枠いっぱいに描く
+      const s = Math.max(cw / vw, ch / vh);
+      const sw = cw / s;
+      const sh = ch / s;
+      resultPhoto.getContext('2d').drawImage(cameraVideo, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, cw, ch);
+    } catch (e) { /* 描けなくても演出は続ける（写真は暗い背景のまま） */ }
+  }
 
   // シャッター音（Web Audio で合成。音を出したくない場合は false に）
   const SHUTTER_SOUND = true;
@@ -671,6 +691,7 @@ const arGhostController = (function initArGhost() {
       }
       slideOutMission();
 
+      captureResultPhoto();
       playShutterSound();
 
       if (shutterFx) {

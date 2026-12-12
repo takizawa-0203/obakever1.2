@@ -143,19 +143,52 @@
             <div class="shutter_core"></div>
             <div class="shutter_flash"></div>
 
-            <div class="shutter_capture_frame"></div>
-            <div class="shutter_ghost_ghosting">
-                <img src="img/search_ghost02.png" alt="">
+            <!-- ▼結果画面：フォトカード風 -->
+            <div class="shutter_backdrop"></div>
+
+            <div class="shutter_card" id="shutter_card">
+                <!-- 緑のずらしカード -->
+                <div class="card_back"></div>
+
+                <!-- 写真（背景＝撮影した瞬間のカメラ映像。JSで canvas に描画） -->
+                <div class="card_photo">
+                    <canvas id="result_photo"></canvas>
+                    <div class="card_dim"></div>
+                    <div class="card_halo"></div>
+                    <div class="shutter_ghost_ghosting">
+                        <img src="img/search_ghost02.png" alt="">
+                    </div>
+                    <div class="card_light"></div>
+                    <div class="card_vignette"></div>
+                </div>
+
+                <!-- 手描きフレーム -->
+                <img class="card_frame" src="img/frame.png" alt="">
+
+                <!-- ステッカー -->
+                <span class="card_sticker card_sticker_lens">
+                    <img src="img/sticker01.png" alt="ステッカー01">
+                </span>
+                <span class="card_sticker card_sticker_ghost">
+                    <img src="img/sticker02.png" alt="ステッカー02">
+                </span>
+
+                <!-- キャプチャステッカー -->
+                <div class="shutter_capture_badge">
+                    <img src="img/captured_1.png" alt="キャプチャ">
+                </div>
+
+                <!-- 標本ラベル -->
+                <div class="shutter_result_label">
+                    <span class="rl_no"><small>SAMPLE</small><b>No.001</b></span>
+                    <span class="rl_text">あやしいカゲを撮影した！</span>
+                </div>
             </div>
 
             <div class="shutter_result" id="shutter_result">
-                <div class="shutter_capture_badge">
-                    <span>CAPTURED!</span>
-                </div>
-                <p class="shutter_result_label">あやしいカゲを撮影！</p>
-                    <button type="button" id="shutter_next_btn" class="shutter_next_btn">
-                        <span>研究所に送信</span>
-                    </button>
+                <button type="button" id="shutter_next_btn" class="shutter_next_btn">
+                    <span>研究所に送信</span>
+                </button>
             </div>
 
             <div class="shutter_to_lab"></div>

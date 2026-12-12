@@ -1601,58 +1601,150 @@ body.search {
     100% { opacity: 0; }
 }
 
-/* 4. キャプチャ確定のファインダー枠（余韻演出）
-   黄色い囲みではなく、カメラのファインダー風の「四隅のカギ括弧」＋周辺をほんのり暗くする */
-.shutter_capture_frame {
-    --fc: #F0F0E3;                                   /* 括弧の色 */
-    --fl: 38px;                                      /* 括弧の長さ */
-    --ft: 4px;                                       /* 括弧の太さ */
-    --fx: 40px;                                      /* 左右の余白 */
-    --fyt: calc(40px + env(safe-area-inset-top));    /* 上の余白 */
-    --fyb: calc(40px + env(safe-area-inset-bottom)); /* 下の余白 */
+/* 4. 結果画面：フォトカード風
+   紺の背景に、手描きフレームのカードを少し傾けて置く。中は「撮影した瞬間のカメラ映像」＋オバケ。
+   カードの角にステッカー、緑のカードを少しずらして重ねる。 */
+
+/* 4-1 背景（濃紺＋ティールの弧＋斜めの線） */
+.shutter_backdrop {
     position: absolute;
     inset: 0;
-    background:
-        linear-gradient(var(--fc), var(--fc)) left var(--fx) top var(--fyt) / var(--fl) var(--ft) no-repeat,
-        linear-gradient(var(--fc), var(--fc)) left var(--fx) top var(--fyt) / var(--ft) var(--fl) no-repeat,
-        linear-gradient(var(--fc), var(--fc)) right var(--fx) top var(--fyt) / var(--fl) var(--ft) no-repeat,
-        linear-gradient(var(--fc), var(--fc)) right var(--fx) top var(--fyt) / var(--ft) var(--fl) no-repeat,
-        linear-gradient(var(--fc), var(--fc)) left var(--fx) bottom var(--fyb) / var(--fl) var(--ft) no-repeat,
-        linear-gradient(var(--fc), var(--fc)) left var(--fx) bottom var(--fyb) / var(--ft) var(--fl) no-repeat,
-        linear-gradient(var(--fc), var(--fc)) right var(--fx) bottom var(--fyb) / var(--fl) var(--ft) no-repeat,
-        linear-gradient(var(--fc), var(--fc)) right var(--fx) bottom var(--fyb) / var(--ft) var(--fl) no-repeat;
-    box-shadow: inset 0 0 90px 8px rgba(26, 28, 74, 0.75);
     opacity: 0;
-    transform: scale(1.06);
-    will-change: transform, opacity;
+    background:
+        radial-gradient(circle at 12% -6%, transparent 0 44%, rgba(38, 112, 108, 0.55) 44.4% 51%, transparent 51.4%),
+        radial-gradient(circle at 104% 14%, transparent 0 30%, rgba(38, 112, 108, 0.40) 30.4% 35%, transparent 35.4%),
+        radial-gradient(ellipse at 50% 42%, #272b66 0%, #1a1c4a 55%, #101232 100%);
 }
 
-.shutter_fx.is-captured .shutter_capture_frame {
-    animation: captureFramePop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.shutter_backdrop::after {
+    content: "";
+    position: absolute;
+    left: -20%;
+    right: 30%;
+    bottom: -6%;
+    height: 34%;
+    background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(40, 175, 153, 0.22) 22px 25px, transparent 25px 52px);
+    -webkit-mask-image: linear-gradient(to top, #000, transparent);
+            mask-image: linear-gradient(to top, #000, transparent);
 }
 
-@keyframes captureFramePop {
-    0% {
-        opacity: 0;
-        transform: scale(1.06);
-    }
-    35% {
-        opacity: 1;
-        transform: scale(0.99);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1);
+.shutter_fx.is-captured .shutter_backdrop {
+    animation: captureBackdropIn 0.4s ease-out forwards;
+}
+
+/* 4-2 カード本体（フレーム画像 142×195 の比率） */
+.shutter_card {
+    position: absolute;
+    left: 50%;
+    top: calc(50% - 64px);
+    /* カード幅：画面の高さが低い端末でも、ボタンと重ならない大きさに収める */
+    --cw: min(86vw, 360px, calc((100vh - 340px) * 0.728));
+    width: var(--cw);
+    aspect-ratio: 142 / 195;
+    translate: -50% -50%;
+    rotate: -2deg;
+    opacity: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+}
+
+@supports (height: 100svh) {
+    .shutter_card {
+        --cw: min(86vw, 360px, calc((100svh - 340px) * 0.728));
     }
 }
 
-/* 5. 捉えたオバケが小さく縮んで回収される残像 */
+.shutter_fx.is-captured .shutter_card {
+    animation: captureCardSlap 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ずらして重ねる緑のカード */
+.card_back {
+    position: absolute;
+    inset: 2%;
+    background: #2FB37A;
+    border-radius: 3px;
+    translate: 3.2% 2.6%;
+    rotate: 1.6deg;
+}
+
+/* 写真の窓（フレームの下に潜り込ませるため、少し内側にとる） */
+.card_photo {
+    position: absolute;
+    left: 3.6%;
+    right: 3.6%;
+    top: 2.6%;
+    bottom: 2.9%;
+    overflow: hidden;
+    background: #101230;
+}
+
+#result_photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* カメラ映像を少し暗くして、オバケを際立たせる */
+.card_dim {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 20, 58, 0.38);
+}
+
+/* オバケの後ろの淡いセージグリーンの円（お手本と同じ「後光」） */
+.card_halo {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    width: 84%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background:
+        radial-gradient(rgba(26, 28, 74, 0.07) 1px, transparent 1.4px) 0 0 / 5px 5px,
+        radial-gradient(circle at 50% 45%, #cddacb 0%, #b6c8b6 70%, #a6baa8 100%);
+    opacity: 0.9;
+    box-shadow: 0 0 28px 6px rgba(190, 214, 190, 0.28);
+}
+
+/* 斜めに走る淡い光の帯 */
+.card_light {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    top: 60%;
+    height: 15%;
+    rotate: -6deg;
+    background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.26), transparent);
+    filter: blur(3px);
+    mix-blend-mode: screen;
+}
+
+/* 周辺を濃紺に落とす */
+.card_vignette {
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 46px 14px rgba(14, 16, 52, 0.82);
+    pointer-events: none;
+}
+
+.card_frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+}
+
+/* 4-3 捉えたオバケ（写真の中に表示。「研究所に送信」で吸い込まれて消える） */
 .shutter_ghost_ghosting {
     position: absolute;
-    left: 48%;
-    top: 43%;
-    width: 65%;
-    max-width: 280px;
+    left: 50%;
+    top: 47%;
+    width: 70%;
     transform: translate(-50%, -50%) scale(1);
     opacity: 0;
     filter: brightness(1.35) drop-shadow(0 0 12px rgba(255, 168, 17, 0.493));
@@ -1665,16 +1757,207 @@ body.search {
     display: block;
 }
 
-/* CAPTURED! の間はオバケをその場に表示したままにする */
 .shutter_fx.is-captured .shutter_ghost_ghosting {
-    animation: captureGhostShow 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: captureGhostShow 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
 }
 
-/* 「研究所に送信」を押したら吸い込まれるように消える */
 .shutter_fx.is-sending .shutter_ghost_ghosting {
     animation: captureGhostSuck 0.52s cubic-bezier(0.32, 0, 0.2, 1) forwards;
 }
 
+/* 4-4 ステッカー（紺のシルエット＋うすいグレーのふちどり） */
+.card_sticker {
+    position: absolute;
+    aspect-ratio: 1;
+    opacity: 0;
+    filter:
+        drop-shadow(3px 0 0 #cfd3d6)
+        drop-shadow(-3px 0 0 #cfd3d6)
+        drop-shadow(0 3px 0 #cfd3d6)
+        drop-shadow(0 -3px 0 #cfd3d6)
+        drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5));
+}
+
+.card_sticker svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.card_sticker_lens  { left: -5%;  top: -4.5%; width: 19%; rotate: -10deg; }
+.card_sticker_ghost { right: -5%; bottom: -3%; width: 25%; rotate: 8deg; }
+
+.shutter_fx.is-captured .card_sticker_lens  { animation: captureStickerPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s both; }
+.shutter_fx.is-captured .card_sticker_ghost { animation: captureStickerPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.7s both; }
+
+/* 4-5 タイトル「CAPTURED!」：ふちどり文字＋星形バースト（カード上辺にまたがる） */
+.shutter_capture_badge {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    translate: -50% -55%;
+    rotate: -3deg;
+    padding: 0.5em 0.8em;
+    font-size: calc(var(--cw) * 0.1);   /* カード幅に比例（子要素は em で指定） */
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.shutter_capture_badge::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' preserveAspectRatio='none'%3E%3Cpolygon points='150.0,3.0 167.7,12.6 191.7,5.3 201.6,16.4 230.0,12.0 231.4,23.8 261.9,22.7 254.6,34.1 284.6,36.3 269.3,46.5 296.5,51.9 274.3,60.0 296.5,68.1 269.3,73.5 284.6,83.7 254.6,85.9 261.9,97.3 231.4,96.2 230.0,108.0 201.6,103.6 191.7,114.7 167.7,107.4 150.0,117.0 132.3,107.4 108.3,114.7 98.4,103.6 70.0,108.0 68.6,96.2 38.1,97.3 45.4,85.9 15.4,83.7 30.7,73.5 3.5,68.1 25.7,60.0 3.5,51.9 30.7,46.5 15.4,36.3 45.4,34.1 38.1,22.7 68.6,23.8 70.0,12.0 98.4,16.4 108.3,5.3 132.3,12.6' fill='%2328AF99' stroke='%231A1C4A' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    opacity: 0;
+    scale: 0.3;
+}
+
+.shutter_fx.is-captured .shutter_capture_badge::before {
+    animation: captureBurstIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s forwards;
+}
+
+.cap_word {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    font-size: 1em;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.02em;
+}
+
+.cap_word i {
+    --r: 0deg;
+    display: inline-block;
+    font-style: normal;
+    color: #F0F0E3;
+    opacity: 0;
+    transform: translateY(-26px) scale(1.7) rotate(var(--r));
+    text-shadow:
+        3px 0 #1A1C4A, -3px 0 #1A1C4A, 0 3px #1A1C4A, 0 -3px #1A1C4A,
+        2px 2px #1A1C4A, -2px 2px #1A1C4A, 2px -2px #1A1C4A, -2px -2px #1A1C4A,
+        0 5px #1A1C4A, 2px 5px #1A1C4A, -2px 5px #1A1C4A, 0 7px #1A1C4A;
+}
+
+.cap_word i:nth-child(odd)  { --r: -4deg; }
+.cap_word i:nth-child(even) { --r: 3deg; }
+.cap_word i:nth-child(9)    { --r: 8deg; color: #FFEF5C; font-size: 1.15em; }
+
+.shutter_fx.is-captured .cap_word i {
+    animation: captureLetterPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    animation-delay: calc(0.4s + var(--i, 0) * 0.045s);
+}
+.cap_word i:nth-child(1) { --i: 0; }
+.cap_word i:nth-child(2) { --i: 1; }
+.cap_word i:nth-child(3) { --i: 2; }
+.cap_word i:nth-child(4) { --i: 3; }
+.cap_word i:nth-child(5) { --i: 4; }
+.cap_word i:nth-child(6) { --i: 5; }
+.cap_word i:nth-child(7) { --i: 6; }
+.cap_word i:nth-child(8) { --i: 7; }
+.cap_word i:nth-child(9) { --i: 9; }
+
+/* 4-6 標本ラベル（カード下辺の左側にテープで貼る） */
+.shutter_result_label {
+    position: absolute;
+    left: -3%;
+    bottom: -4.5%;
+    display: flex;
+    align-items: stretch;
+    white-space: nowrap;
+    font-size: calc(var(--cw) * 0.048);  /* カード幅に比例（子要素は em で指定） */
+    color: #1A1C4A;
+    background: #F0F0E3;
+    border-radius: 0.4em;
+    box-shadow: 0 0 0 2px #1A1C4A, 0 5px 0 2px rgba(26, 28, 74, 0.55);
+    rotate: -3deg;
+    opacity: 0;
+}
+
+.shutter_fx.is-captured .shutter_result_label {
+    animation: captureLabelIn 0.45s ease-out 0.6s both;
+}
+
+.shutter_result_label::before,
+.shutter_result_label::after {
+    content: "";
+    position: absolute;
+    width: 2em;
+    height: 0.75em;
+    background: rgba(255, 239, 92, 0.85);
+    box-shadow: 0 0 0 1px rgba(26, 28, 74, 0.25);
+}
+.shutter_result_label::before { top: -0.45em; left: -0.75em; transform: rotate(-32deg); }
+.shutter_result_label::after  { top: -0.45em; right: -0.75em; transform: rotate(32deg); }
+
+.rl_no {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.3em 0.65em;
+    line-height: 1.05;
+    color: #F0F0E3;
+    background: #1A1C4A;
+    border-radius: 0.4em 0 0 0.4em;
+}
+.rl_no small {
+    font-size: 0.55em;
+    letter-spacing: 0.22em;
+    opacity: 0.85;
+}
+.rl_no b {
+    font-size: 0.98em;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #FFEF5C;
+}
+.rl_text {
+    display: flex;
+    align-items: center;
+    padding: 0 0.75em;
+    font-size: 1em;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+}
+
+/* 4-7 「研究所に送信」を押したら、オバケの吸い込みに合わせて飾りも消える */
+.shutter_fx.is-sending .shutter_capture_badge,
+.shutter_fx.is-sending .shutter_result_label,
+.shutter_fx.is-sending .card_sticker {
+    animation: captureFadeOut 0.3s ease-in forwards;
+}
+
+/* 4-8 キーフレーム */
+@keyframes captureBackdropIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+@keyframes captureCardSlap {
+    0%   { opacity: 0; scale: 1.45; rotate: -9deg; }
+    100% { opacity: 1; scale: 1;    rotate: -2deg; }
+}
+@keyframes captureStickerPop {
+    0%   { opacity: 0; scale: 0; }
+    60%  { opacity: 1; scale: 1.18; }
+    100% { opacity: 1; scale: 1; }
+}
+@keyframes captureLabelIn {
+    0%   { opacity: 0; translate: 0 10px; }
+    100% { opacity: 1; translate: 0 0; }
+}
+@keyframes captureBurstIn {
+    0%   { opacity: 0; scale: 0.3; rotate: -14deg; }
+    100% { opacity: 1; scale: 1; rotate: 0deg; }
+}
+@keyframes captureLetterPop {
+    0%   { opacity: 0; transform: translateY(-26px) scale(1.7) rotate(var(--r)); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(var(--r)); }
+}
+@keyframes captureFadeOut {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}
 @keyframes captureGhostShow {
     0% {
         opacity: 0;
@@ -1685,7 +1968,6 @@ body.search {
         transform: translate(-50%, -50%) scale(1);
     }
 }
-
 @keyframes captureGhostSuck {
     0% {
         opacity: 0.95;
@@ -1701,95 +1983,12 @@ body.search {
     }
 }
 
-/* 6. 「CAPTURED!」スタンプ
-   ボタンやタグ(UI)と見間違えないよう、塗りなし・二重線・少し傾けた「判子」風にし、ポンと押される動きにする */
-.shutter_capture_badge {
-    position: absolute;
-    left: 50%;
-    top: 15%;
-    transform: translate(-50%, 0) rotate(-6deg) scale(1.7);
-    opacity: 0;
-    pointer-events: none;
-    will-change: transform, opacity;
-}
-
-.shutter_capture_badge span {
-    display: block;
-    padding: 5px 20px 6px;
-    color: #F0F0E3;
-    font-size: 1.45rem;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    white-space: nowrap;
-    border: 5px double #F0F0E3;
-    border-radius: 6px;
-    background: rgba(26, 28, 74, 0.3);
-    box-shadow:
-        0 0 0 2px rgba(26, 28, 74, 0.75),
-        0 0 14px rgba(26, 28, 74, 0.6);
-    text-shadow: 0 0 6px rgba(26, 28, 74, 0.85), 0 1px 2px rgba(26, 28, 74, 0.9);
-}
-
-.shutter_fx.is-captured .shutter_capture_badge {
-    animation: captureStampIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes captureStampIn {
-    0% {
-        opacity: 0;
-        transform: translate(-50%, 0) rotate(-6deg) scale(1.7);
-    }
-    45% {
-        opacity: 1;
-        transform: translate(-50%, 0) rotate(-6deg) scale(0.94);
-    }
-    70% {
-        opacity: 1;
-        transform: translate(-50%, 0) rotate(-6deg) scale(1.03);
-    }
-    100% {
-        opacity: 1;
-        transform: translate(-50%, 0) rotate(-6deg) scale(1);
-    }
-}
-
-/* 6.5 余韻のあと画面を止めて表示する「研究所に送信」エリア */
+/* 5. 「研究所に送信」エリア（ボタン） */
 .shutter_result {
     position: absolute;
     inset: 0;
     z-index: 2;
     pointer-events: none;
-}
-
-/* 下部ボタンが読みやすいよう、ごく薄い暗幕を下から敷く */
-.shutter_result::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 38%;
-    background: linear-gradient(to top, rgba(26, 28, 74, 0.78), rgba(26, 28, 74, 0));
-    opacity: 0;
-    transition: opacity 0.5s ease-out;
-}
-
-.shutter_result_label {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(66% + 6px);
-    text-align: center;
-    font-size: 1.5rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: #F0F0E3;
-    text-shadow:
-        2px 0 0 #1A1C4A, -2px 0 0 #1A1C4A,
-        0 2px 0 #1A1C4A, 0 -2px 0 #1A1C4A;
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 0.45s ease-out, transform 0.45s ease-out;
 }
 
 .shutter_next_btn {
@@ -1830,15 +2029,6 @@ body.search {
     clip-path: polygon(3% 8%, 98% 0%, 100% 100%, 0% 94%);
 }
 
-.shutter_fx.is-ready .shutter_result::before {
-    opacity: 1;
-}
-
-.shutter_fx.is-ready .shutter_result_label {
-    opacity: 1;
-    transform: translateY(0);
-}
-
 .shutter_fx.is-ready .shutter_next_btn {
     opacity: 1;
     visibility: visible;
@@ -1848,7 +2038,6 @@ body.search {
     animation: shutterSendPulse 1.8s ease-in-out 0.8s infinite;
 }
 
-.shutter_fx.is-sending .shutter_result_label,
 .shutter_fx.is-sending .shutter_next_btn {
     opacity: 0;
     pointer-events: none;
@@ -1903,24 +2092,26 @@ body.search {
         animation: none;
         opacity: 0;
     }
+    .shutter_fx.is-captured .shutter_backdrop,
+    .shutter_fx.is-captured .shutter_card,
+    .shutter_fx.is-captured .shutter_result_label,
+    .shutter_fx.is-captured .card_sticker,
+    .shutter_fx.is-captured .shutter_capture_badge::before,
+    .shutter_fx.is-captured .cap_word i,
     .shutter_fx.is-captured .shutter_ghost_ghosting {
         animation: none;
         opacity: 1;
+        scale: 1;
+    }
+    .shutter_fx.is-captured .cap_word i {
+        transform: rotate(var(--r));
+    }
+    .shutter_fx.is-captured .shutter_ghost_ghosting {
         transform: translate(-50%, -50%) scale(1);
     }
     .shutter_fx.is-sending .shutter_ghost_ghosting {
         animation: none;
         opacity: 0;
-    }
-    .shutter_fx.is-captured .shutter_capture_frame {
-        animation: none;
-        opacity: 1;
-        transform: none;
-    }
-    .shutter_fx.is-captured .shutter_capture_badge {
-        animation: none;
-        opacity: 1;
-        transform: translate(-50%, 0) rotate(-6deg) scale(1);
     }
     .shutter_fx.is-leaving .shutter_to_lab {
         animation: shutterFadeToLab 0.25s ease-out forwards;
