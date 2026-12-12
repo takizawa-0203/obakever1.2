@@ -138,9 +138,22 @@
         </div>
 
         <div id="shutter_fx" class="shutter_fx" aria-hidden="true">
+            <!-- 既存の八角形アイリス・コア・フラッシュ -->
             <div class="shutter_iris"></div>
             <div class="shutter_core"></div>
             <div class="shutter_flash"></div>
+
+            <!-- 追加：キャプチャ確定の余韻レイヤー -->
+            <div class="shutter_capture_frame"></div>
+            <div class="shutter_ghost_ghosting">
+                <img src="img/search_ghost02.png" alt="">
+            </div>
+            <div class="shutter_capture_badge">
+                <span>CAPTURED!</span>
+            </div>
+
+            <!-- 追加：遷移直前のベースカラー暗転幕 -->
+            <div class="shutter_to_lab"></div>
         </div>
     </main>
 

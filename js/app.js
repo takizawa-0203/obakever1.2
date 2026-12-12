@@ -605,7 +605,7 @@ const arGhostController = (function initArGhost() {
     });
   }
 
-  // オバケの影が見えた後（.is-spotted 付与時）にシャッターを押したら演出を再生して scan.html へ遷移
+  // オバケの影が見えた後（.is-spotted 付与時）にシャッターを押したら演出と余韻を再生して scan.html へ遷移
   if (shutterBtn) {
     shutterBtn.addEventListener('click', () => {
       if (!shutterBtn.classList.contains('is-spotted') || isCapturing) {
@@ -621,13 +621,33 @@ const arGhostController = (function initArGhost() {
       }
       slideOutMission();
 
+      // 元のARレイヤーのオバケはシャッター閉鎖後に隠す（吸い込み残像に引き継ぐ）
+      setTimeout(() => {
+        if (arGhostLayer) {
+          arGhostLayer.classList.remove('is-active');
+        }
+      }, 950);
+
       if (shutterFx) {
+        shutterFx.classList.remove('is-playing', 'is-captured', 'is-leaving');
+        void shutterFx.offsetWidth;
         shutterFx.classList.add('is-playing');
+
+        // 1. フラッシュ直後に「キャプチャ確定・回収」の余韻を表示
+        setTimeout(() => {
+          shutterFx.classList.add('is-captured');
+        }, 1020);
+
+        // 2. 余韻の終わりに、scan.html と同じ濃紺（#2e3350）へフェード
+        setTimeout(() => {
+          shutterFx.classList.add('is-leaving');
+        }, 1520);
       }
 
+      // 3. 完全に濃紺で覆われたタイミングでページ遷移
       setTimeout(() => {
         window.location.href = LAB_PAGE_URL;
-      }, 1250);
+      }, 1820);
     });
   }
 

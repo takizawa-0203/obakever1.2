@@ -1488,7 +1488,7 @@ body.search {
     }
 }
 
-/* 3. 画面全体のホワイトアウト遷移 */
+/* 3. 画面全体のフラッシュ（白く光ったあと、余韻が見える程度まで少し引く） */
 .shutter_flash {
     position: absolute;
     inset: 0;
@@ -1498,31 +1498,195 @@ body.search {
 }
 
 .shutter_fx.is-playing .shutter_flash {
-    animation: shutterWhiteOut 0.45s ease-out 0.78s forwards;
+    animation: shutterWhiteFlash 0.65s ease-out 0.72s forwards;
 }
 
-@keyframes shutterWhiteOut {
+@keyframes shutterWhiteFlash {
     0% {
         opacity: 0;
     }
-    60% {
+    30% {
+        opacity: 0.96;
+    }
+    65% {
+        opacity: 0.85;
+    }
+    100% {
+        opacity: 0.18;
+    }
+}
+
+/* 4. キャプチャ確定のファインダー枠（余韻演出） */
+.shutter_capture_frame {
+    position: absolute;
+    inset: 22px;
+    border: 3px solid #FFEF5C;
+    border-radius: 14px;
+    box-shadow:
+        0 0 18px rgba(255, 239, 92, 0.7),
+        inset 0 0 18px rgba(40, 175, 153, 0.45);
+    opacity: 0;
+    transform: scale(1.06);
+    will-change: transform, opacity;
+}
+
+.shutter_fx.is-captured .shutter_capture_frame {
+    animation: captureFramePop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes captureFramePop {
+    0% {
+        opacity: 0;
+        transform: scale(1.06);
+    }
+    35% {
         opacity: 1;
+        transform: scale(0.99);
+    }
+    80% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+}
+
+/* 5. 捉えたオバケが小さく縮んで回収される残像 */
+.shutter_ghost_ghosting {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 62%;
+    max-width: 270px;
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+    filter: brightness(1.35) drop-shadow(0 0 18px rgba(255, 239, 92, 0.85));
+    will-change: transform, opacity;
+}
+
+.shutter_ghost_ghosting img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.shutter_fx.is-captured .shutter_ghost_ghosting {
+    animation: captureGhostSuck 0.52s cubic-bezier(0.32, 0, 0.2, 1) forwards;
+}
+
+@keyframes captureGhostSuck {
+    0% {
+        opacity: 0.95;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    35% {
+        opacity: 1;
+        transform: translate(-50%, -52%) scale(1.06);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, 35%) scale(0.18);
+    }
+}
+
+/* 6. 短い確定バッジ（既存の調査員タグと同じテイスト） */
+.shutter_capture_badge {
+    position: absolute;
+    left: 50%;
+    top: 66%;
+    transform: translate(-50%, 8px) scale(0.9);
+    opacity: 0;
+    filter:
+        drop-shadow(2px 0 0 #1A1C4A)
+        drop-shadow(-2px 0 0 #1A1C4A)
+        drop-shadow(0 2px 0 #1A1C4A)
+        drop-shadow(0 -2px 0 #1A1C4A);
+    will-change: transform, opacity;
+}
+
+.shutter_capture_badge span {
+    display: block;
+    padding: 7px 22px;
+    color: #F0F0E3;
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    background-color: #28AF99;
+    clip-path: polygon(3% 8%, 98% 0%, 100% 100%, 0% 94%);
+}
+
+.shutter_fx.is-captured .shutter_capture_badge {
+    animation: captureBadgeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes captureBadgeIn {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 10px) scale(0.88);
+    }
+    35% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1.03);
+    }
+    80% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -6px) scale(0.96);
+    }
+}
+
+/* 7. 遷移直前の濃紺フェード（scan.html の背景色 #2e3350 と合わせる） */
+.shutter_to_lab {
+    position: absolute;
+    inset: 0;
+    background: #2e3350;
+    opacity: 0;
+    will-change: opacity;
+}
+
+.shutter_fx.is-leaving .shutter_to_lab {
+    animation: shutterFadeToLab 0.3s ease-out forwards;
+}
+
+@keyframes shutterFadeToLab {
+    0% {
+        opacity: 0;
     }
     100% {
         opacity: 1;
     }
 }
 
+/* 動きを減らす設定への対応 */
 @media (prefers-reduced-motion: reduce) {
     .shutter_fx.is-playing .shutter_iris,
-    .shutter_fx.is-playing .shutter_core {
+    .shutter_fx.is-playing .shutter_core,
+    .shutter_fx.is-playing .shutter_flash,
+    .shutter_fx.is-captured .shutter_capture_frame,
+    .shutter_fx.is-captured .shutter_ghost_ghosting,
+    .shutter_fx.is-captured .shutter_capture_badge {
         animation: none;
         opacity: 0;
     }
-    .shutter_fx.is-playing .shutter_flash {
-        animation: shutterWhiteOut 0.25s ease-out forwards;
+    .shutter_fx.is-leaving .shutter_to_lab {
+        animation: shutterFadeToLab 0.25s ease-out forwards;
     }
 }
+
+
+
+/* -------------------------------------------- */
+/* ▼スキャン画面*/
+/* -------------------------------------------- */
+. scan{
+    background-image: url(../img/back_start.webp);
+}
+
 
 /* -------------------------------------------- */
 /* ▼フォント読み込み中は文字だけ隠す（画像・レイアウトはそのまま） */
