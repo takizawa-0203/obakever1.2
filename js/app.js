@@ -279,6 +279,53 @@ const arGhostController = (function initArGhost() {
   const cameraVideo = document.getElementById('camera');
   let isSending = false;
 
+  // シャッター音（Web Audio で合成。音を出したくない場合は false に）
+  const SHUTTER_SOUND = true;
+  let audioCtx = null;
+  function playShutterSound() {
+    if (!SHUTTER_SOUND) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const ctx = audioCtx;
+      const now = ctx.currentTime;
+      const click = (t, freq, vol) => {
+        const len = Math.floor(ctx.sampleRate * 0.05);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = freq;
+        bp.Q.value = 0.9;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+        src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+        src.start(t);
+
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(180, t);
+        osc.frequency.exponentialRampToValueAtTime(60, t + 0.04);
+        const og = ctx.createGain();
+        og.gain.setValueAtTime(vol * 0.8, t);
+        og.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+        osc.connect(og); og.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.06);
+      };
+      click(now + 0.2, 3200, 0.5);  // 羽根が閉じる「カッ」
+      click(now + 0.38, 2200, 0.4);  // 羽根が開く「シャッ」
+    } catch (e) { /* 音が出せなくても演出は続ける */ }
+  }
+
   // セリフ吹き出し・ミッション札関連の要素
   const voiceContent = document.querySelector('.voice_content');
   const searchTextEl = document.getElementById('search_text');
@@ -624,35 +671,40 @@ const arGhostController = (function initArGhost() {
       }
       slideOutMission();
 
-      // 元のARレイヤーのオバケはシャッターが閉まりきる直前に隠す
-      setTimeout(() => {
-        if (arGhostLayer) {
-          arGhostLayer.classList.remove('is-active');
-        }
-      }, 1350);
+      playShutterSound();
 
       if (shutterFx) {
         shutterFx.classList.remove('is-playing', 'is-captured', 'is-leaving');
         void shutterFx.offsetWidth;
         shutterFx.classList.add('is-playing');
 
-        // 1. フラッシュ直後に「キャプチャ確定・回収」の余韻を表示
-        setTimeout(() => {
-          shutterFx.classList.add('is-captured');
-          // キャプチャ確定画面では照準を消す
-          document.body.classList.add('is-captured');
-        }, 1480);
-
-        // 2. 余韻のあと、カメラ映像を静止させ「研究所に送信」ボタンを表示（画面はここで止まる）
+        // 1. 羽根が閉じきった瞬間（約0.25秒）：カメラ映像とARオバケを止めて「写真」にする
         setTimeout(() => {
           if (cameraVideo) {
             cameraVideo.pause();
           }
+          if (arGhostLayer) {
+            arGhostLayer.classList.add('is-frozen');
+          }
+        }, 245);
+
+        // 2. 羽根が開ききるころ（約0.68秒）：キャプチャ確定の演出へ
+        setTimeout(() => {
+          if (arGhostLayer) {
+            arGhostLayer.classList.remove('is-active');
+          }
+          shutterFx.classList.add('is-captured');
+          // キャプチャ確定画面では照準を消す
+          document.body.classList.add('is-captured');
+        }, 680);
+
+        // 3. 余韻のあと「研究所に送信」ボタンを表示（画面はここで止まる）
+        setTimeout(() => {
           shutterFx.classList.add('is-ready');
           if (sendBtn) {
             sendBtn.focus({ preventScroll: true });
           }
-        }, 1480 + 900);
+        }, 680 + 900);
       }
     });
   }
