@@ -275,6 +275,9 @@ const arGhostController = (function initArGhost() {
   const shutterBtn = document.getElementById('shutter');
   const shutterFx = document.getElementById('shutter_fx');
   const LAB_PAGE_URL = 'scan.html';
+  const sendBtn = document.getElementById('shutter_next_btn');
+  const cameraVideo = document.getElementById('camera');
+  let isSending = false;
 
   // セリフ吹き出し・ミッション札関連の要素
   const voiceContent = document.querySelector('.voice_content');
@@ -605,7 +608,7 @@ const arGhostController = (function initArGhost() {
     });
   }
 
-  // オバケの影が見えた後（.is-spotted 付与時）にシャッターを押したら演出と余韻を再生して scan.html へ遷移
+  // オバケの影が見えた後（.is-spotted 付与時）にシャッターを押したら演出と余韻を再生し、画面を止めて「研究所に送信」ボタンを表示
   if (shutterBtn) {
     shutterBtn.addEventListener('click', () => {
       if (!shutterBtn.classList.contains('is-spotted') || isCapturing) {
@@ -621,12 +624,12 @@ const arGhostController = (function initArGhost() {
       }
       slideOutMission();
 
-      // 元のARレイヤーのオバケはシャッター閉鎖後に隠す（吸い込み残像に引き継ぐ）
+      // 元のARレイヤーのオバケはシャッターが閉まりきる直前に隠す
       setTimeout(() => {
         if (arGhostLayer) {
           arGhostLayer.classList.remove('is-active');
         }
-      }, 950);
+      }, 1350);
 
       if (shutterFx) {
         shutterFx.classList.remove('is-playing', 'is-captured', 'is-leaving');
@@ -636,18 +639,50 @@ const arGhostController = (function initArGhost() {
         // 1. フラッシュ直後に「キャプチャ確定・回収」の余韻を表示
         setTimeout(() => {
           shutterFx.classList.add('is-captured');
-        }, 1020);
+          // キャプチャ確定画面では照準を消す
+          document.body.classList.add('is-captured');
+        }, 1480);
 
-        // 2. 余韻の終わりに、scan.html と同じ濃紺（#2e3350）へフェード
+        // 2. 余韻のあと、カメラ映像を静止させ「研究所に送信」ボタンを表示（画面はここで止まる）
         setTimeout(() => {
-          shutterFx.classList.add('is-leaving');
-        }, 1520);
+          if (cameraVideo) {
+            cameraVideo.pause();
+          }
+          shutterFx.classList.add('is-ready');
+          if (sendBtn) {
+            sendBtn.focus({ preventScroll: true });
+          }
+        }, 1480 + 900);
+      }
+    });
+  }
+
+  // 「研究所に送信」ボタン：オバケが吸い込まれて消える → 濃紺（#2e3350）へフェード → scan.html へ遷移
+  if (sendBtn) {
+    sendBtn.addEventListener('click', () => {
+      if (isSending) {
+        return;
+      }
+      isSending = true;
+      sendBtn.disabled = true;
+
+      if (!shutterFx) {
+        window.location.href = LAB_PAGE_URL;
+        return;
       }
 
-      // 3. 完全に濃紺で覆われたタイミングでページ遷移
+      // 1. オバケが吸い込まれて消える（0.52秒）
+      shutterFx.classList.add('is-sending');
+
+      // 2. 消えきってから濃紺へフェード
+      setTimeout(() => {
+        shutterFx.classList.add('is-leaving');
+      }, 600);
+
+      // 3. フェード完了後に scan.html へ遷移
       setTimeout(() => {
         window.location.href = LAB_PAGE_URL;
-      }, 1820);
+      }, 600 + 300);
     });
   }
 
