@@ -1753,7 +1753,7 @@ body.search {
 .card_sticker {
     position: absolute;
     opacity: 0;
-    filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5));
+    filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.3));
 }
 
 .card_sticker img {
@@ -1762,7 +1762,7 @@ body.search {
     display: block;
 }
 
-.card_sticker_01  { left: -4%;  top: -3%;    width: 21%; rotate: 8deg; }
+.card_sticker_01  { left: -7%;  top: -4.5%;    width: 33%; rotate: 23deg; }
 .card_sticker_02 { right: 7%; bottom:-6%;  width: 27%; rotate: -6deg; }
 .card_sticker_03    { right: -12%; bottom: -4%; width: 37%; rotate: 4deg; }
 
@@ -1773,11 +1773,11 @@ body.search {
 /* 4-5 タイトル「CAPTURED!!」（画像）：カード上辺の右寄りにまたがって置く */
 .shutter_capture_badge {
     position: absolute;
-    left: 74%;
-    top: 5%;
-    width: 88%;
+    left: 78%;
+    top: 7%;
+    width: 70%;
     translate: -50% -58%;
-    rotate: 9deg;
+    rotate: 12deg;
     opacity: 0;
     pointer-events: none;
 }
@@ -1795,8 +1795,8 @@ body.search {
 /* 4-6 標本ラベル（カード下辺の左側にテープで貼る） */
 .shutter_result_label {
     position: absolute;
-    left: 2%;
-    bottom: -10.5%;
+    left: -9%;
+    bottom: -2.5%;
     display: flex;
     align-items: stretch;
     white-space: nowrap;
@@ -1805,7 +1805,7 @@ body.search {
     background: #F0F0E3;
     border-radius: 0.4em;
     box-shadow: 0 0 0 2px #1A1C4A, 0 5px 0 2px rgba(26, 28, 74, 0.55);
-    rotate: 3deg;
+    rotate: 4deg;
     opacity: 0;
 }
 
@@ -1813,7 +1813,7 @@ body.search {
     animation: captureLabelIn 0.45s ease-out 0.6s both;
 }
 
-.shutter_result_label::before,
+/* .shutter_result_label::before,
 .shutter_result_label::after {
     content: "";
     position: absolute;
@@ -1823,7 +1823,7 @@ body.search {
     box-shadow: 0 0 0 1px rgba(26, 28, 74, 0.25);
 }
 .shutter_result_label::before { top: -0.45em; left: -0.75em; transform: rotate(-32deg); }
-.shutter_result_label::after  { top: -0.45em; right: -0.75em; transform: rotate(32deg); }
+.shutter_result_label::after  { top: -0.45em; right: -0.75em; transform: rotate(32deg); } */
 
 .rl_no {
     display: flex;
@@ -1925,7 +1925,7 @@ body.search {
 .shutter_next_btn {
     position: absolute;
     left: 50%;
-    bottom: calc(80px + env(safe-area-inset-bottom));
+    bottom: calc(100px + env(safe-area-inset-bottom));
     min-width: 220px;
     padding: 0;
     border: none;
