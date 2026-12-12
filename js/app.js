@@ -641,7 +641,7 @@ const arGhostController = (function initArGhost() {
       missionSlideTimer = setTimeout(() => {
         missionSlideTimer = null;
         slideInMission(originalMissionHtml);
-      }, 2600);
+      }, 1700);
 
       runTypedMessage(originalVoiceHtml, {
         onFinished: scheduleArGhostAfterVoiceHide
