@@ -1038,6 +1038,49 @@ body.search {
     transform: scale(0.95);
 }
 
+/* シャッターボタン：影が見える前（グレーアウト・操作無効） */
+.search_shutter.is-disabled {
+    opacity: 0.75;
+    filter: grayscale(100%);
+    pointer-events: none;
+    cursor: default;
+}
+
+.search_shutter.is-disabled:active {
+    transform: translateX(-50%);
+}
+
+/* シャッターボタン：影が見えた後（元の色に戻り周囲が発光） */
+.search_shutter.is-spotted {
+    opacity: 1;
+    filter: none;
+    pointer-events: auto;
+    cursor: pointer;
+    box-shadow:
+        0 0 14px rgba(255, 239, 92, 0.75),
+        0 0 28px rgba(40, 175, 153, 0.55);
+    animation: shutterGlowPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes shutterGlowPulse {
+    0%, 100% {
+        box-shadow:
+            0 0 12px rgba(255, 239, 92, 0.5),
+            0 0 26px rgba(40, 175, 153, 0.3);
+    }
+    50% {
+        box-shadow:
+            0 0 20px rgba(255, 239, 92, 0.75),
+            0 0 38px rgba(40, 175, 153, 0.6);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .search_shutter.is-spotted {
+        animation: none;
+    }
+}
+
 
 /* ---------------------------------------------------------- */
 /* ▼ARオバケ表示 */
@@ -1192,7 +1235,7 @@ body.search {
 }
 
 .ar_ghost_layer.is-active .ar_ghost_ex {
-    animation: exLifecycle 13s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: exLifecycle 10s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* 0〜2%: 待機 / 2〜7%: 自然な拡大 / 7〜90%: 脈動4回 / 90〜100%: すっとフェードアウト */
@@ -1209,13 +1252,13 @@ body.search {
     }
     4.8% {
         opacity: 1;
-        transform: scale(1.14) rotate(-3.5deg);
+        transform: scale(1.24) rotate(-3.5deg);
         filter:
-            drop-shadow(0 0 10px rgba(235, 30, 90, 0.32))
+            drop-shadow(0 0 10px rgba(235, 30, 90, 0.22))
             drop-shadow(0 0 5px rgba(240, 240, 227, 0.35))
             drop-shadow(0 5px 10px rgba(0, 0, 0, 0.32));
     }
-    5.9% {
+    6% {
         opacity: 1;
         transform: scale(0.97) rotate(-7.5deg);
     }
@@ -1223,7 +1266,7 @@ body.search {
         opacity: 1;
         transform: scale(1) rotate(-6deg);
         filter:
-            drop-shadow(0 0 5px rgba(235, 30, 90, 0.18))
+            drop-shadow(0 0 5px rgba(235, 30, 90, 0.08))
             drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
     }
 
@@ -1319,8 +1362,167 @@ body.search {
     }
 }
 
+/* ---------------------------------------------------------- */
+/* ▼シャッター撮影アニメーション（八角形アイリス＋フラッシュ） */
+/* ---------------------------------------------------------- */
+.shutter_fx {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    overflow: hidden;
+}
 
-脈動の間隔をもう少し詰めて回数を増やしたい、あるいは逆にゆったりさせたい場合は、ここを微調整してみてください。
+.shutter_fx.is-playing {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto; /* アニメーション中の連打・他操作を防止 */
+}
+
+/* 1. 八角形に収縮する黒幕＋暖色の光輪（画像1〜3） */
+.shutter_iris {
+    position: absolute;
+    left: 50%;
+    top: 43%; /* 照準(.search_reticle)の中心位置に合わせる */
+    width: 150vmax;
+    height: 150vmax;
+    transform: translate(-50%, -50%) scale(1.6);
+    border-radius: 50%;
+    /* 中央に穴を開け、フチに暖色（オレンジ〜茶）のぼかし光彩をつける */
+    background: radial-gradient(
+        circle,
+        transparent 0%,
+        transparent 16%,
+        rgba(255, 175, 95, 0.38) 21%,
+        rgba(120, 72, 38, 0.78) 28%,
+        rgba(12, 10, 18, 0.98) 38%,
+        #000 45%
+    );
+    will-change: transform, opacity;
+}
+
+/* 八角形の絞り羽根のシルエットを疑似要素で重ねる */
+.shutter_iris::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #000;
+    /* 外周から内側へ八角形（正八角形に近い比率）でくり抜く */
+    -webkit-mask-image: radial-gradient(circle, transparent 19%, #000 26%);
+            mask-image: radial-gradient(circle, transparent 19%, #000 26%);
+    clip-path: polygon(
+        0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%,
+        42% 33%, 33% 42%, 33% 58%, 42% 67%,
+        58% 67%, 67% 58%, 67% 42%, 58% 33%, 42% 33%
+    );
+}
+
+.shutter_fx.is-playing .shutter_iris {
+    animation: shutterIrisClose 0.65s cubic-bezier(0.32, 0, 0.2, 1) forwards;
+}
+
+@keyframes shutterIrisClose {
+    0% {
+        transform: translate(-50%, -50%) scale(1.7);
+        opacity: 0.4;
+    }
+    25% {
+        transform: translate(-50%, -50%) scale(0.95);
+        opacity: 1;
+    }
+    70% {
+        transform: translate(-50%, -50%) scale(0.38);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(0.02);
+        opacity: 1;
+    }
+}
+
+/* 2. 閉じた瞬間に中央に現れる白い八角形の光（画像4） */
+.shutter_core {
+    position: absolute;
+    left: 50%;
+    top: 43%;
+    width: 110px;
+    height: 110px;
+    transform: translate(-50%, -50%) scale(0.1);
+    opacity: 0;
+    background: #ffffff;
+    clip-path: polygon(
+        30% 0%, 70% 0%,
+        100% 30%, 100% 70%,
+        70% 100%, 30% 100%,
+        0% 70%, 0% 30%
+    );
+    box-shadow:
+        0 0 25px rgba(255, 255, 255, 0.95),
+        0 0 60px rgba(255, 200, 140, 0.85);
+    filter: blur(1.5px);
+    will-change: transform, opacity;
+}
+
+.shutter_fx.is-playing .shutter_core {
+    animation: shutterCoreBurst 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.52s forwards;
+}
+
+@keyframes shutterCoreBurst {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.15);
+    }
+    45% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.05);
+    }
+    80% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.2);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(2.8);
+    }
+}
+
+/* 3. 画面全体のホワイトアウト遷移 */
+.shutter_flash {
+    position: absolute;
+    inset: 0;
+    background: #ffffff;
+    opacity: 0;
+    will-change: opacity;
+}
+
+.shutter_fx.is-playing .shutter_flash {
+    animation: shutterWhiteOut 0.45s ease-out 0.78s forwards;
+}
+
+@keyframes shutterWhiteOut {
+    0% {
+        opacity: 0;
+    }
+    60% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shutter_fx.is-playing .shutter_iris,
+    .shutter_fx.is-playing .shutter_core {
+        animation: none;
+        opacity: 0;
+    }
+    .shutter_fx.is-playing .shutter_flash {
+        animation: shutterWhiteOut 0.25s ease-out forwards;
+    }
+}
 
 /* -------------------------------------------- */
 /* ▼フォント読み込み中は文字だけ隠す（画像・レイアウトはそのまま） */

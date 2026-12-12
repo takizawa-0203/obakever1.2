@@ -258,7 +258,7 @@ const arGhostController = (function initArGhost() {
 })();
 
 // ------------------------------------------------
-// サーチ画面:3ページ構成の操作ガイドオーバーレイ
+// サーチ画面:3ページ構成の操作ガイドオーバーレイ＆シャッター遷移
 // ------------------------------------------------
 (function initSearchTutorial() {
   const overlay = document.getElementById('tutorial_overlay');
@@ -270,6 +270,11 @@ const arGhostController = (function initArGhost() {
   const prevBtn = document.getElementById('tutorial_prev');
   const nextBtn = document.getElementById('tutorial_next');
   const nextBtnLabel = nextBtn ? nextBtn.querySelector('span') : null;
+
+  // シャッターボタン・演出オーバーレイ・遷移先URL
+  const shutterBtn = document.getElementById('shutter');
+  const shutterFx = document.getElementById('shutter_fx');
+  const LAB_PAGE_URL = 'scan.html';
 
   // セリフ吹き出し・ミッション札関連の要素
   const voiceContent = document.querySelector('.voice_content');
@@ -324,6 +329,22 @@ const arGhostController = (function initArGhost() {
   let missionHideTimer = null;
   let missionSlideTimer = null;
   let rafId = null;
+  let isCapturing = false;
+
+  // シャッターボタンの状態切り替え（'disabled': グレーアウト / 'spotted': 元の色に戻して発光）
+  function setShutterState(state) {
+    if (!shutterBtn) return;
+    shutterBtn.classList.remove('is-disabled', 'is-spotted');
+    if (state === 'disabled') {
+      shutterBtn.classList.add('is-disabled');
+      shutterBtn.setAttribute('aria-disabled', 'true');
+    } else if (state === 'spotted') {
+      shutterBtn.classList.add('is-spotted');
+      shutterBtn.removeAttribute('aria-disabled');
+    } else {
+      shutterBtn.removeAttribute('aria-disabled');
+    }
+  }
 
   function renderStep(index) {
     const item = steps[index];
@@ -512,9 +533,10 @@ const arGhostController = (function initArGhost() {
     if (missionTextEl && originalMissionHtml) {
       missionTextEl.innerHTML = originalMissionHtml;
     }
+    setShutterState('disabled');
   }
 
-  // .voice_content が消えた8.5秒後にARオバケを表示し、1秒後に最初のミッション札を右へ消す＋1.5秒後にセリフ開始
+  // .voice_content が消えた8.5秒後にARオバケを表示し、シャッターボタンを元の色に戻して発光させる
   function scheduleArGhostAfterVoiceHide() {
     if (arSpawnTimer) {
       clearTimeout(arSpawnTimer);
@@ -524,6 +546,7 @@ const arGhostController = (function initArGhost() {
       if (arGhostLayer) {
         arGhostLayer.classList.add('is-active');
       }
+      setShutterState('spotted');
       if (missionHideTimer) {
         clearTimeout(missionHideTimer);
       }
@@ -582,6 +605,33 @@ const arGhostController = (function initArGhost() {
     });
   }
 
+  // オバケの影が見えた後（.is-spotted 付与時）にシャッターを押したら演出を再生して scan.html へ遷移
+  if (shutterBtn) {
+    shutterBtn.addEventListener('click', () => {
+      if (!shutterBtn.classList.contains('is-spotted') || isCapturing) {
+        return;
+      }
+
+      isCapturing = true;
+      shutterBtn.classList.remove('is-spotted');
+
+      clearVoiceTimers();
+      if (voiceContent) {
+        voiceContent.classList.remove('is-visible');
+      }
+      slideOutMission();
+
+      if (shutterFx) {
+        shutterFx.classList.add('is-playing');
+      }
+
+      setTimeout(() => {
+        window.location.href = LAB_PAGE_URL;
+      }, 1250);
+    });
+  }
+
+  setShutterState('disabled');
   renderStep(0);
 })();
 
