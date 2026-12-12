@@ -1626,10 +1626,11 @@ body.search {
     width: var(--cw);
     aspect-ratio: 142 / 195;
     translate: -50% -50%;
-    rotate: -3deg; /* -6deg から変更 */
+    rotate: -3deg;
     opacity: 0;
     pointer-events: none;
     filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+    will-change: transform, opacity, scale;
 }
 
 @supports (height: 100svh) {
@@ -1640,6 +1641,11 @@ body.search {
 
 .shutter_fx.is-captured .shutter_card {
     animation: captureCardSlap 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 「データを送信」でフォトカードごと下に吸い込まれて消える */
+.shutter_fx.is-sending .shutter_card {
+    animation: captureCardSuck 0.52s cubic-bezier(0.32, 0, 0.2, 1) forwards;
 }
 
 /* ずらして重ねる緑のカード */
@@ -1723,7 +1729,7 @@ body.search {
     max-width: none;
 }
 
-/* 4-3 捉えたオバケ（写真の中に表示。「研究所に送信」で吸い込まれて消える） */
+/* 4-3 捉えたオバケ（写真の中に表示。カードごと吸い込まれる） */
 .shutter_ghost_ghosting {
     position: absolute;
     left: 48%;
@@ -1743,10 +1749,6 @@ body.search {
 
 .shutter_fx.is-captured .shutter_ghost_ghosting {
     animation: captureGhostShow 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
-}
-
-.shutter_fx.is-sending .shutter_ghost_ghosting {
-    animation: captureGhostSuck 0.52s cubic-bezier(0.32, 0, 0.2, 1) forwards;
 }
 
 /* 4-4 ステッカー（画像。ふちどりは画像側に含まれている想定なので、影だけ付ける） */
@@ -1856,11 +1858,11 @@ body.search {
     letter-spacing: 0.05em;
 }
 
-/* 4-7 「研究所に送信」を押したら、オバケの吸い込みに合わせて飾りも消える */
+/* 4-7 「データを送信」を押したら、カードごとの吸い込みに合わせて飾りも消える */
 .shutter_fx.is-sending .shutter_capture_badge,
 .shutter_fx.is-sending .shutter_result_label,
 .shutter_fx.is-sending .card_sticker {
-    animation: captureFadeOut 0.3s ease-in forwards;
+    animation: captureFadeOut 0.22s ease-in forwards;
 }
 
 /* 4-8 キーフレーム */
@@ -1911,6 +1913,28 @@ body.search {
     100% {
         opacity: 0;
         transform: translate(-50%, 35%) scale(0.18);
+    }
+}
+
+/* 4-8 キーフレーム */
+@keyframes captureCardSuck {
+    0% {
+        opacity: 1;
+        scale: 1;
+        translate: -50% -50%;
+        rotate: -3deg;
+    }
+    35% {
+        opacity: 1;
+        scale: 1.04;
+        translate: -50% calc(-50% - 10px);
+        rotate: -2deg;
+    }
+    100% {
+        opacity: 0;
+        scale: 0.18;
+        translate: -50% 35%;
+        rotate: -6deg;
     }
 }
 
@@ -2108,6 +2132,16 @@ body.search {
     top: 17%;   
 }
 
+.scan_circle{
+    position: absolute;
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    left: 50%;
+    right: 50%;
+    transform: translate(-50%, -50%); 
+    bottom: 20%;   
+}
 
 /* -------------------------------------------- */
 /* ▼フォント読み込み中は文字だけ隠す（画像・レイアウトはそのまま） */
