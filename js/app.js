@@ -299,6 +299,18 @@ const arGhostController = (function initArGhost() {
     } catch (e) { /* 描けなくても演出は続ける（写真は暗い背景のまま） */ }
   }
 
+  // 撮影日をカード下部に入れる（例：2026.12.13）
+  const CAPTURE_NO = 1; // カードの通し番号（現在は固定。No.001）
+  const cardDate = document.getElementById('card_date');
+  function setCardDate() {
+    if (!cardDate) return;
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const ymd = d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate());
+    cardDate.textContent = 'No.' + String(CAPTURE_NO).padStart(3, '0') + '/' + ymd;
+    cardDate.setAttribute('datetime', d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()));
+  }
+
   // シャッター音（Web Audio で合成。音を出したくない場合は false に）
   const SHUTTER_SOUND = true;
   let audioCtx = null;
@@ -692,6 +704,7 @@ const arGhostController = (function initArGhost() {
       slideOutMission();
 
       captureResultPhoto();
+      setCardDate();
       playShutterSound();
 
       if (shutterFx) {
@@ -844,4 +857,107 @@ const arGhostController = (function initArGhost() {
       timer = setTimeout(typeChar, typingSpeed);
     }
   });
+})();
+
+// ------------------------------------------------
+// スキャン画面:転送 → スキャン(下→上) → 正体が現れる(上→下) → 現像完了
+// ------------------------------------------------
+(function initScan() {
+  const stage = document.getElementById('scan_stage');
+  const sendBtn = document.getElementById('scan_send_btn');
+  if (!stage || !sendBtn) return; // scan.html 以外では何もしない
+
+  const body = document.body;
+  const line = stage.querySelector('.scan_line');
+  const shadow = stage.querySelector('.scan_ghost_shadow');
+  const real = stage.querySelector('.scan_ghost_real');
+  const progressBox = document.querySelector('.scan_progress');
+  const bar = document.getElementById('scan_bar');
+  const status = document.getElementById('scan_status');
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // タイムライン(ms)
+  const T_APPEAR = 800;  // ビーム＋シルエット出現
+  const T_UP = 2400;     // スキャンライン 下→上
+  const T_HOLD = 300;    // 頂点で一瞬止まる
+  const T_DOWN = 2400;   // スキャンライン 上→下（ここで正体が現れる）
+  const T_SCAN = T_UP + T_HOLD + T_DOWN;
+
+  // 進捗バーのセグメント
+  const SEGMENTS = 20;
+  const segs = [];
+  for (let i = 0; i < SEGMENTS; i++) {
+    const seg = document.createElement('i');
+    bar.appendChild(seg);
+    segs.push(seg);
+  }
+
+  const easeInOut = (t) => 0.5 - Math.cos(Math.PI * t) / 2;
+
+  function setProgress(ratio) {
+    const on = Math.round(ratio * SEGMENTS);
+    segs.forEach((seg, i) => seg.classList.toggle('is-on', i < on));
+    bar.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+  }
+
+  // p: 0=下端 / 1=上端
+  function render(p, phase) {
+    const h = stage.clientHeight;
+    line.style.transform = `translateY(${((1 - p) * h).toFixed(1)}px)`;
+    line.classList.toggle('is-up', phase === 'up');
+    line.classList.toggle('is-down', phase === 'down');
+    if (phase === 'up') {
+      shadow.style.setProperty('--shadow-top', '0%');
+      real.style.setProperty('--real-bottom', '100%');
+    } else {
+      // ラインより上=正体 / ラインより下=シルエット
+      shadow.style.setProperty('--shadow-top', `${((1 - p) * 100).toFixed(2)}%`);
+      real.style.setProperty('--real-bottom', `${(p * 100).toFixed(2)}%`);
+    }
+  }
+
+  function finish() {
+    render(0, 'down');
+    setProgress(1);
+    body.classList.add('is-done');
+    status.textContent = '現像完了しました';
+    // 次の画面への遷移などは、この通知を受け取って実装してください
+    document.dispatchEvent(new CustomEvent('scan:complete'));
+  }
+
+  function runScan() {
+    const start = performance.now();
+    function tick(now) {
+      const t = now - start;
+      if (t >= T_SCAN) { finish(); return; }
+      let p, phase;
+      if (t < T_UP) {
+        p = easeInOut(t / T_UP); phase = 'up';
+      } else if (t < T_UP + T_HOLD) {
+        p = 1; phase = 'up';
+      } else {
+        p = 1 - easeInOut((t - T_UP - T_HOLD) / T_DOWN); phase = 'down';
+      }
+      render(p, phase);
+      setProgress(t / T_SCAN);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function startScan() {
+    sendBtn.disabled = true;
+    progressBox.hidden = false;
+    body.classList.add('is-scanning');
+    render(0, 'up');
+    setProgress(0);
+
+    if (reduceMotion) {
+      setTimeout(finish, 600);
+      return;
+    }
+    setTimeout(runScan, T_APPEAR);
+  }
+
+  sendBtn.addEventListener('click', startScan, { once: true });
 })();
