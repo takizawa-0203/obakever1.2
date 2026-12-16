@@ -384,7 +384,7 @@ a{
 /* 内側:色と形 */
 .home_bubble_name span {
     display: block;
-    padding: 6px 20px 7px;
+    padding: 6px 20px;
     color: #F0F0E3;
     font-size: 1.4rem;
     font-weight: 800;
