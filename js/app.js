@@ -878,9 +878,9 @@ const arGhostController = (function initArGhost() {
 
   // タイムライン(ms)
   const T_APPEAR = 800;  // ビーム＋シルエット出現
-  const T_UP = 2400;     // スキャンライン 下→上
-  const T_HOLD = 300;    // 頂点で一瞬止まる
-  const T_DOWN = 2400;   // スキャンライン 上→下（ここで正体が現れる）
+  const T_UP = 3700;     // スキャンライン 下→上
+  const T_HOLD = 270;    // 頂点で一瞬止まる
+  const T_DOWN = 3700;   // スキャンライン 上→下（ここで正体が現れる）
   const T_SCAN = T_UP + T_HOLD + T_DOWN;
 
   // 進捗バーのセグメント
