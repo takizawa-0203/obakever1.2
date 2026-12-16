@@ -158,8 +158,8 @@ a{
 /* -------------------------------------------- */
 .top_ghost_img,
 .top_soul_img {
-    --ax: 0.8vw;   /* 横方向の揺れ幅 */
-    --ay: 2.1vw;   /* 縦方向の揺れ幅 */
+    --ax: 0.65vw;   /* 横方向の揺れ幅 */
+    --ay: 2vw;   /* 縦方向の揺れ幅 */
     will-change: translate;
     animation: topFloatA 18s ease-in-out infinite;
 }
