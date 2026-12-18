@@ -923,6 +923,8 @@ const arGhostController = (function initArGhost() {
     status.textContent = '現像完了しました';
     // 次の画面への遷移などは、この通知を受け取って実装してください
     document.dispatchEvent(new CustomEvent('scan:complete'));
+    // 現像完了を少し見せてから、結果画面へ移行
+    transitionToScanResult();
   }
 
   function runScan() {
@@ -961,3 +963,30 @@ const arGhostController = (function initArGhost() {
 
   sendBtn.addEventListener('click', startScan, { once: true });
 })();
+
+// 既存のスキャン完了タイミング（is-done 付与後）に呼び出す関数
+function transitionToScanResult() {
+    const body = document.body;
+    const resultSection = document.getElementById('scan_result');
+    const nextBtn = document.getElementById('scan_result_next');
+
+    // 1. スキャン完了状態にする（「現像完了しました」＋オバケ発光）
+    body.classList.add('is-done');
+
+    // 2. 0.9秒後に結果画面へアニメーション移行
+    setTimeout(() => {
+        body.classList.add('is-result');
+        if (resultSection) {
+            resultSection.setAttribute('aria-hidden', 'false');
+        }
+    }, 900);
+
+    // 3. 結果画面表示後、画面タップまたはボタンタップで次へ進む
+    if (nextBtn) {
+        const goNext = () => {
+            // 遷移先のURLに合わせて変更してください（例: home.html や zukan.html）
+            window.location.href = 'home.html';
+        };
+        nextBtn.addEventListener('click', goNext, { once: true });
+    }
+}

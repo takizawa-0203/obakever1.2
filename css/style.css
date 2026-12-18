@@ -2332,7 +2332,7 @@ html.font-loading body *:not(img):not(video):not(svg):not(path):not(circle) {
 .scan_bar {
     display: flex;
     gap: 3.5px;
-    padding: 3px 9px;
+    padding: 3px 11px;
     height: 26px;
     border: 2px solid #5fd8bd;
     background: rgba(10, 60, 66, 0.7);
@@ -2357,4 +2357,321 @@ html.font-loading body *:not(img):not(video):not(svg):not(path):not(circle) {
 
 @media (prefers-reduced-motion: reduce) {
     .scan_ghost img, .scan_ghost::after, .scan.is-done .scan_ghost_real img, .scan.is-done .scan_ghost_real::after, .scan.is-scanning .scan_beam { animation: none; }
+}
+
+/* -------------------------------------------- */
+/* ▼スキャン完了 → 結果画面への遷移アニメーション */
+/* -------------------------------------------- */
+
+/* 左右のデータパネル（::before / ::after）をフェードアウトさせる準備 */
+.scan::before,
+.scan::after {
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+.scan.is-result::before {
+    opacity: 0;
+    transform: translateX(30px);
+}
+.scan.is-result::after {
+    opacity: 0;
+    transform: translateX(-30px);
+}
+
+/* スキャンマシンと足元サークルもフェードアウト */
+.scan_equipment {
+    transition: opacity 0.5s ease-out, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.scan.is-result .scan_equipment {
+    opacity: 0;
+    transform: scale(0.95);
+    pointer-events: none;
+}
+
+/* ビーム・プログレスバーもフェードアウト */
+.scan.is-result .scan_beam,
+.scan.is-result .scan_ui {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease-out;
+}
+
+/* オバケのステージ：位置を上に移動し、サイズを結果画面用に調整 */
+.scan_stage {
+    transition:
+        top 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scan.is-result .scan_stage {
+    top: 7%;       /* 上部へ移動 */
+    width: 78%;    /* 少し大きく表示（2枚目画像準拠） */
+    height: 36%;
+}
+
+/* 結果画面では緑のビーム色オーバーレイ(::after)を消して本来の色にする */
+.scan.is-result .scan_ghost::after {
+    opacity: 0;
+    transition: opacity 0.5s ease-out;
+}
+
+/* 結果画面でのオバケの発光強化 */
+.scan.is-result .scan_ghost_real img {
+    filter: drop-shadow(0 0 18px rgba(255, 210, 120, 0.75))
+            drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+    transition: filter 0.6s ease-out;
+}
+
+/* オバケの下に敷く楕円の影 */
+.scan_result_shadow {
+    position: absolute;
+    left: 50%;
+    bottom: -2%;
+    width: 75%;
+    height: 28px;
+    transform: translateX(-50%) scale(0.5);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(160, 220, 215, 0.35) 0%, rgba(160, 220, 215, 0) 72%);
+    opacity: 0;
+    transition: opacity 0.6s ease-out 0.35s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+}
+.scan.is-result .scan_result_shadow {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+}
+
+/* -------------------------------------------- */
+/* ▼結果画面UI（カード＆タップ誘導） */
+/* -------------------------------------------- */
+.scan_result {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 7% calc(42px + env(safe-area-inset-bottom));
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease-out, visibility 0s linear 0.4s;
+}
+
+.scan.is-result .scan_result {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0.25s, 0s;
+}
+
+/* 情報カード本体 */
+.scan_result_card {
+    width: 100%;
+    padding: 22px 20px 24px;
+    margin-bottom: 28px;
+    color: #F0F0E3;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(18, 26, 66, 0.92) 0px,
+            rgba(18, 26, 66, 0.92) 3px,
+            rgba(26, 36, 86, 0.92) 3px,
+            rgba(26, 36, 86, 0.92) 6px
+        );
+    border: 2.5px solid #F0F0E3;
+    border-radius: 14px;
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.45),
+        inset 0 0 18px rgba(94, 255, 214, 0.12);
+    transform: translateY(45px) scale(0.94);
+    opacity: 0;
+    transition:
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.3s,
+        opacity 0.5s ease-out 0.3s;
+}
+
+.scan.is-result .scan_result_card {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+}
+
+/* オバケの名前 */
+.scan_result_name {
+    font-size: 2.5rem;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: 0.08em;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+}
+
+/* Danger Level メーター */
+.scan_result_danger {
+    --danger-line: #8CE884;
+    --danger-slant: 14px;   /* 斜めラインの横幅 */
+    display: flex;
+    align-items: flex-end;
+    margin-bottom: 16px;
+}
+
+/* ラベル下のライン（左側・水平部分） */
+.danger_label {
+    flex: 0 0 auto;
+    padding: 0 6px 6px 0;
+    border-bottom: 2.5px solid var(--danger-line);
+    border-radius: 0 0 0 2px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+/* メーター：上辺ラインを右端まで延ばし、左端は斜めラインでラベル側のラインとつなぐ */
+.danger_meter {
+    position: relative;
+    flex: 1;
+    display: flex;
+    gap: 3px;
+    height: 24px;
+    margin-left: var(--danger-slant);
+    padding: 4px 6px 3px 6px;
+    border-top: 2.5px solid var(--danger-line);
+    border-radius: 2px 2px 0 0;
+}
+
+/* 斜めライン（ラベル下ライン右端の下 → メーター上辺の左端） */
+.danger_meter::before {
+    content: "";
+    position: absolute;
+    right: 100%;
+    top: -2.5px;
+    width: var(--danger-slant);
+    height: calc(100% + 2.5px);
+    background: linear-gradient(
+        to top left,
+        transparent calc(50% - 1.25px),
+        var(--danger-line) calc(50% - 1.25px),
+        var(--danger-line) calc(50% + 1.25px),
+        transparent calc(50% + 1.25px)
+    );
+    pointer-events: none;
+}
+
+.danger_meter i {
+    --c: #8CE884;
+    flex: 1;
+    border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+    transform: skewX(-24deg);
+}
+
+/* 目盛りごとの色：緑 → 黄 → オレンジ → 赤（19目盛り） */
+.danger_meter i:nth-child(1) { --c: #8CE884; }
+.danger_meter i:nth-child(2) { --c: #96E781; }
+.danger_meter i:nth-child(3) { --c: #A0E57E; }
+.danger_meter i:nth-child(4) { --c: #AAE47B; }
+.danger_meter i:nth-child(5) { --c: #B4E278; }
+.danger_meter i:nth-child(6) { --c: #BDE175; }
+.danger_meter i:nth-child(7) { --c: #C7DF72; }
+.danger_meter i:nth-child(8) { --c: #D1DE6F; }
+.danger_meter i:nth-child(9) { --c: #DBDC6C; }
+.danger_meter i:nth-child(10) { --c: #E0D166; }
+.danger_meter i:nth-child(11) { --c: #E5C55F; }
+.danger_meter i:nth-child(12) { --c: #E9B959; }
+.danger_meter i:nth-child(13) { --c: #EEAD52; }
+.danger_meter i:nth-child(14) { --c: #F2A14C; }
+.danger_meter i:nth-child(15) { --c: #F58D46; }
+.danger_meter i:nth-child(16) { --c: #F77840; }
+.danger_meter i:nth-child(17) { --c: #FA643A; }
+.danger_meter i:nth-child(18) { --c: #FC4F34; }
+.danger_meter i:nth-child(19) { --c: #FF3B2E; }
+
+.danger_meter i.is-active {
+    background: var(--c);
+    border-color: var(--c);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--c) 60%, transparent);
+}
+
+/* ID・生前・死因 */
+.scan_result_meta {
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.7;
+    margin-bottom: 16px;
+    padding: 0 4px;
+}
+
+.meta_row {
+    display: flex;
+    align-items: baseline;
+}
+
+.meta_row_inline {
+    display: flex;
+    gap: 18px;
+}
+
+.meta_row_inline > div {
+    display: flex;
+}
+
+.scan_result_meta dt,
+.scan_result_meta dd {
+    margin: 0;
+}
+
+/* 説明文（四隅カギカッコ枠） */
+.scan_result_desc {
+    position: relative;
+    padding: 14px 16px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.75;
+    letter-spacing: 0.03em;
+}
+
+/* カギカッコ装飾 */
+.scan_result_desc::before,
+.scan_result_desc::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 14px;
+    border-left: 2px solid #F0F0E3;
+    border-right: 2px solid #F0F0E3;
+    pointer-events: none;
+}
+.scan_result_desc::before {
+    top: 0;
+    border-top: 2px solid #F0F0E3;
+}
+.scan_result_desc::after {
+    bottom: 0;
+    border-bottom: 2px solid #F0F0E3;
+}
+
+/* 「タップして次に進む」ボタン */
+.scan_result_next {
+    background: none;
+    border: none;
+    color: #F0F0E3;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    padding: 10px 20px;
+    opacity: 0;
+    transition: opacity 0.5s ease-out 0.85s;
+}
+
+.scan.is-result .scan_result_next {
+    opacity: 1;
+    animation: nextTapBlink 2.2s ease-in-out 1.4s infinite;
+}
+
+@keyframes nextTapBlink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.45; }
 }
