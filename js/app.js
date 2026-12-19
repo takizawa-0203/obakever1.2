@@ -984,8 +984,7 @@ function transitionToScanResult() {
     // 3. 結果画面表示後、画面タップまたはボタンタップで次へ進む
     if (nextBtn) {
         const goNext = () => {
-            // 遷移先のURLに合わせて変更してください（例: home.html や zukan.html）
-            window.location.href = 'home.html';
+            window.location.href = 'zukan.html';
         };
         nextBtn.addEventListener('click', goNext, { once: true });
     }
