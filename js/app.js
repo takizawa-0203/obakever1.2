@@ -637,7 +637,7 @@ const arGhostController = (function initArGhost() {
         slideOutMission();
       }, missionHideAfterSpottedMs);
       startSpottedVoiceSequence();
-    }, 8500);
+    }, 3500);
   }
 
   function playVoiceMessage() {
@@ -993,3 +993,71 @@ function transitionToScanResult() {
         nextBtn.addEventListener('click', goNext, { once: true });
     }
 }
+
+// ------------------------------------------------
+// ホーム画面:調査員スプライトシート再生（11x6 / 60f / 15fps）
+// ------------------------------------------------
+(function initHomeInvestigatorSprite() {
+  const el = document.getElementById('home_investigator_sprite');
+  if (!el) return; // home.html 以外では何もしない
+
+  const COLS = 11;
+  const ROWS = 6;
+  const TOTAL_FRAMES = 60;
+  const FPS = 15;
+  const frameDuration = 1000 / FPS;
+
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function applyFrame(index) {
+    const col = index % COLS;
+    const row = Math.floor(index / COLS);
+    const x = COLS > 1 ? (col / (COLS - 1)) * 100 : 0;
+    const y = ROWS > 1 ? (row / (ROWS - 1)) * 100 : 0;
+    el.style.backgroundPosition = `${x}% ${y}%`;
+  }
+
+  applyFrame(0);
+  if (prefersReducedMotion || TOTAL_FRAMES <= 1) return;
+
+  let rafId = null;
+  let lastTime = 0;
+  let frame = 0;
+
+  function tick(now) {
+    if (document.hidden) {
+      rafId = null;
+      return;
+    }
+    if (!lastTime) lastTime = now;
+
+    const elapsed = now - lastTime;
+    if (elapsed >= frameDuration) {
+      lastTime = now - (elapsed % frameDuration);
+      frame = (frame + 1) % TOTAL_FRAMES;
+      applyFrame(frame);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function start() {
+    if (rafId !== null) return;
+    lastTime = 0;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function stop() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  start();
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+    else start();
+  });
+})();

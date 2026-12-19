@@ -323,6 +323,16 @@ a{
     transform: translateX(15px);
 }
 
+.home_investigator_sprite {
+    width: 100%;
+    aspect-ratio: 350 / 650;
+    background-image: url(../img/home_investigator_sheet_11x6_350x650_60f_15fps.png);
+    background-repeat: no-repeat;
+    background-size: 1100% 600%;
+    background-position: 0% 0%;
+    will-change: background-position;
+}
+
 
 
 /* -------------------------------------------- */
@@ -520,6 +530,14 @@ a{
 
 .nav_soul:active {
     transform: translateX(-50%) scale(0.95);
+}
+
+.nav_home .nav_face,
+.nav_zukan .nav_face {
+    -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+    -webkit-mask-size: 100% 100%;
+            mask-size: 100% 100%;
 }
 
 
@@ -2779,3 +2797,6 @@ body.search .shutter_ghost_ghosting {
         drop-shadow(0 0 18px color-mix(in srgb, var(--ghost-color, #FF7A00) 65%, transparent))
         drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
 }
+
+
+
