@@ -1,46 +1,18 @@
 // ------------------------------------------------
 // 図鑑画面:一覧表示と詳細シート
-//  - 文言・危険度・テーマ色は GHOSTS を編集するだけで変更できます
-//  - 発見済みの管理は localStorage('obakeFound') の配列(例: ['02','05'])
+//  - オバケのデータは js/ghosts.js（全画面共通）を参照
+//  - 発見済みは localStorage('obakeFound')。スキャン結果が出た時点で app.js が登録する
+//  - ?new=02 で来ると、そのカードに NEW を付けて位置までスクロール
+//  - ?demo=all を付けると全員を発見済み表示（確認用・保存はしない）
 // ------------------------------------------------
 (function initZukan() {
   const grid = document.getElementById('zk_grid');
   if (!grid) return; // zukan.html 以外では何もしない
 
-  // ▼オバケ6体（※生前・死因・説明文は仮。差し替えてください）
-  const GHOSTS = [
-    { id: '01', code: 'G-FN01', name: '楽のオバケ', color: '#9BE82F', danger: 3,
-      before: 'アヒル', cause: '充電切れ',
-      desc: 'ゲームが大好きで、画面の向こうで\n今も遊び続けている。\n勝っても負けても楽しそう。' },
-    { id: '02', code: 'G-JY01', name: '喜のオバケ', color: '#FF7A00', danger: 6,
-      before: 'ブリアード', cause: '老衰',
-      desc: '生前の大好きな飼い主を忘れられず、\n今も探し続けている。\n温厚で人懐っこい性格。' },
-    { id: '03', code: 'G-LV01', name: '愛のオバケ', color: '#FF5C85', danger: 2,
-      before: 'カンガルー', cause: '寝不足',
-      desc: '我が子を抱いたまま、\n今も寝かしつけの時間を探している。\n世話焼きで面倒見がいい。' },
-    { id: '04', code: 'G-AG01', name: '怒のオバケ', color: '#E0332B', danger: 13,
-      before: 'ヤギ', cause: '過労',
-      desc: '終わらない仕事への怒りが\n成仏を許さない。\n眼鏡の奥の目は、まったく笑っていない。' },
-    { id: '05', code: 'G-SD01', name: '哀のオバケ', color: '#3B82F6', danger: 5,
-      before: 'イルカ', cause: '溺死',
-      desc: '泳げないのに海へ来てしまった。\nいつも涙目で、浮き輪を手放せない。' },
-    { id: '06', code: 'G-HB01', name: '恋のオバケ', color: '#8A3FE0', danger: 9,
-      before: 'ウサギ', cause: '失恋',
-      desc: '届かなかった想いを抱えたまま、\n黒い花を握りしめている。\nさみしがり屋で、泣き虫。' },
-  ];
-  const MAX_DANGER = 15;
-
-  // ▼デザイン確認用の初期状態。本番は [] にすると全て「未発見」から始まります
-  const DEFAULT_FOUND = ['01', '02', '03', '05'];
-
-  function loadFound() {
-    try {
-      const raw = localStorage.getItem('obakeFound');
-      if (raw) return JSON.parse(raw);
-    } catch (e) { /* 保存できない環境では初期状態を使う */ }
-    return DEFAULT_FOUND.slice();
-  }
-  const found = new Set(loadFound());
+  const { GHOSTS, MAX_DANGER } = window.OBAKE;
+  const params = new URLSearchParams(location.search);
+  const newId = params.get('new');
+  const found = new Set(params.has('demo') ? GHOSTS.map((g) => g.id) : window.OBAKE.getFound());
   const isFound = (g) => found.has(g.id);
 
   // ---------------- 一覧 ----------------
@@ -52,8 +24,9 @@
       <li>
         <button type="button" class="zk_card${f ? '' : ' is-locked'}" data-index="${i}"
                 style="--gc:${g.color}; --d:${-(i * 0.9).toFixed(1)}s"
-                aria-label="${f ? g.name : '未発見のオバケ'} No.${g.id}">
-          <span class="zk_no">No.${g.id}</span>
+                aria-label="${f ? g.name : '未発見のオバケ'} No.${g.no}">
+          <span class="zk_no">No.${g.no}</span>
+          ${f && g.id === newId ? '<span class="zk_new">NEW</span>' : ''}
           <span class="zk_stage"><img src="img/zukan_ghost${g.id}.png" alt="" loading="lazy" decoding="async"></span>
           <span class="zk_name">${f ? g.name : '？？？'}</span>
           ${f
@@ -69,6 +42,16 @@
   document.getElementById('zk_total').textContent = GHOSTS.length;
   document.getElementById('zk_pips').innerHTML =
     GHOSTS.map((g) => `<i${isFound(g) ? ' class="is-on"' : ''}></i>`).join('');
+
+  // 1体も見つけていない時の案内
+  document.getElementById('zk_empty').hidden = foundCount > 0;
+
+  // 登録直後：NEWのカードを画面中央へ。再読み込みでは出さない
+  if (newId) {
+    const target = grid.querySelector(`.zk_card[data-index="${GHOSTS.findIndex((g) => g.id === newId)}"]`);
+    if (target) setTimeout(() => target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+    history.replaceState(null, '', location.pathname);
+  }
 
   // ---------------- 詳細シート ----------------
   const sheet = document.getElementById('zk_sheet');
@@ -99,7 +82,7 @@
     els.img.src = `img/zukan_ghost${g.id}.png`;
     els.img.alt = f ? g.name : '未発見のオバケのシルエット';
     els.img.classList.toggle('is-locked', !f);
-    els.no.textContent = `No.${g.id}`;
+    els.no.textContent = `No.${g.no}`;
     els.name.textContent = f ? g.name : '？？？';
 
     els.meter.setAttribute('aria-label', f ? `危険度レベル ${g.danger}/${MAX_DANGER}` : '危険度 不明');

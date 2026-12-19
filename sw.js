@@ -1,10 +1,11 @@
-const CACHE_NAME = 'obake-search-v65';
+const CACHE_NAME = 'obake-search-v66';
 const APP_SHELL = [
   './',
   './index.html',
   './css/reset.css',
   './css/style.css',
   './js/app.js',
+  './js/ghosts.js',
   './img/start_back.png',
   './manifest.webmanifest',
   './icons/icon-180.png',

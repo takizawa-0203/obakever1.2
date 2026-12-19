@@ -274,7 +274,7 @@ const arGhostController = (function initArGhost() {
   // シャッターボタン・演出オーバーレイ・遷移先URL
   const shutterBtn = document.getElementById('shutter');
   const shutterFx = document.getElementById('shutter_fx');
-  const LAB_PAGE_URL = 'scan.html';
+  const LAB_PAGE_URL = 'scan.html?g=' + (window.OBAKE ? window.OBAKE.currentId() : '02');
   const sendBtn = document.getElementById('shutter_next_btn');
   const cameraVideo = document.getElementById('camera');
   const resultPhoto = document.getElementById('result_photo');
@@ -966,6 +966,10 @@ const arGhostController = (function initArGhost() {
 
 // 既存のスキャン完了タイミング（is-done 付与後）に呼び出す関数
 function transitionToScanResult() {
+    // 初めて正体を確認したオバケを図鑑に登録する
+    const ghostId = window.OBAKE ? window.OBAKE.currentId() : null;
+    if (ghostId) window.OBAKE.markFound(ghostId);
+
     const body = document.body;
     const resultSection = document.getElementById('scan_result');
     const nextBtn = document.getElementById('scan_result_next');
@@ -984,7 +988,7 @@ function transitionToScanResult() {
     // 3. 結果画面表示後、画面タップまたはボタンタップで次へ進む
     if (nextBtn) {
         const goNext = () => {
-            window.location.href = 'zukan.html';
+            window.location.href = 'zukan.html' + (ghostId ? '?new=' + ghostId : '');
         };
         nextBtn.addEventListener('click', goNext, { once: true });
     }

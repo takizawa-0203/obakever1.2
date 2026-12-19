@@ -57,8 +57,8 @@
 
             <!-- オバケ表示エリア（シルエット→スキャン→正体→結果画面の位置へ移動） -->
             <div class="scan_stage" id="scan_stage" aria-hidden="true">
-                <div class="scan_ghost scan_ghost_shadow"><img src="img/search_ghost02.png" alt=""></div>
-                <div class="scan_ghost scan_ghost_real"><img src="img/scan_ghost02.png" alt=""></div>
+                <div class="scan_ghost scan_ghost_shadow"><img data-ghost="search" alt=""></div>
+                <div class="scan_ghost scan_ghost_real"><img data-ghost="scan" alt=""></div>
                 <div class="scan_line"></div>
                 <!-- 結果画面でオバケの足元に表示される影 -->
                 <div class="scan_result_shadow"></div>
@@ -89,41 +89,32 @@
             <!-- ▼新規追加：スキャン結果画面UI -->
             <section class="scan_result" id="scan_result" aria-hidden="true">
                 <div class="scan_result_card">
-                    <h2 class="scan_result_name">喜のオバケ</h2>
+                    <h2 class="scan_result_name" data-ghost-field="name"></h2>
 
                     <div class="scan_result_danger">
                         <span class="danger_label">Danger Level</span>
-                        <div class="danger_meter" aria-label="危険度レベル 6/15">
-                            <!-- 15目盛り（is-activeで緑点灯） -->
-                            <i class="is-active"></i><i class="is-active"></i><i class="is-active"></i>
-                            <i class="is-active"></i><i class="is-active"></i><i class="is-active"></i>
-                            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                        </div>
+                        <div class="danger_meter" data-ghost-field="meter"></div>
                     </div>
 
                     <dl class="scan_result_meta">
                         <div class="meta_row">
                             <dt>ID：</dt>
-                            <dd>G-JY01</dd>
+                            <dd data-ghost-field="code"></dd>
                         </div>
                         <div class="meta_row meta_row_inline">
                             <div>
                                 <dt>生前：</dt>
-                                <dd>ブリアード</dd>
+                                <dd data-ghost-field="before"></dd>
                             </div>
                             <div>
                                 <dt>死因：</dt>
-                                <dd>老衰</dd>
+                                <dd data-ghost-field="cause"></dd>
                             </div>
                         </div>
                     </dl>
 
                     <div class="scan_result_desc">
-                        <p>
-                            生前の大好きな飼い主を忘れられず、<br>
-                            今も探し続けている。<br>
-                            温厚で人懐っこい性格。
-                        </p>
+                        <p data-ghost-field="desc"></p>
                     </div>
                 </div>
 
@@ -132,6 +123,7 @@
                 </button>
             </section>
         </main>
-        <script src="js/app.js"></script>
+        <script src="js/ghosts.js"></script>
+    <script src="js/app.js"></script>
     </body>
 </html>

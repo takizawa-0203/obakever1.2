@@ -503,3 +503,65 @@ body.zukan {
 }
 .zk_go[hidden] { display: none; }
 .zk_go:active { scale: .96; }
+
+
+/* ---------- 空の状態・NEW ---------- */
+.zk_empty {
+    position: relative;
+    margin: 6px 5% 0;
+    padding: 14px 16px;
+    color: var(--cream);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.75;
+    letter-spacing: 0.03em;
+    text-align: center;
+}
+.zk_empty[hidden] { display: none; }
+
+/* 説明文と同じ四隅カギカッコ */
+.zk_empty::before,
+.zk_empty::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 14px;
+    border-left: 2px solid var(--cream);
+    border-right: 2px solid var(--cream);
+    pointer-events: none;
+}
+.zk_empty::before { top: 0; border-top: 2px solid var(--cream); }
+.zk_empty::after { bottom: 0; border-bottom: 2px solid var(--cream); }
+
+.zk_new {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    z-index: 2;
+    padding: 2px 9px;
+    color: var(--navy);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    background: #8CE884;
+    box-shadow: 0 0 10px rgba(140, 232, 132, .7);
+    transform: skewX(-12deg);
+    animation: zkNew 1.6s ease-in-out infinite;
+}
+
+@keyframes zkNew {
+    0%, 100% { box-shadow: 0 0 6px rgba(140, 232, 132, .5); }
+    50%      { box-shadow: 0 0 14px rgba(140, 232, 132, .95); }
+}
+
+.zk_stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35));
+    filter:
+        drop-shadow(0 0 12px color-mix(in srgb, var(--gc) 58%, transparent))
+        drop-shadow(0 6px 8px rgba(0, 0, 0, .35));
+    animation: zkFloat 5.5s ease-in-out var(--d, 0s) infinite;
+}

@@ -2244,12 +2244,12 @@ html.font-loading body *:not(img):not(video):not(svg):not(path):not(circle) {
     animation: scanGhostBob 3.2s ease-in-out infinite;
 }
 .scan_ghost_shadow::after {
-    -webkit-mask-image: url(../img/search_ghost02.png);
-            mask-image: url(../img/search_ghost02.png);
+    -webkit-mask-image: var(--mask-shadow, url(../img/search_ghost02.png));
+            mask-image: var(--mask-shadow, url(../img/search_ghost02.png));
 }
 .scan_ghost_real::after {
-    -webkit-mask-image: url(../img/scan_ghost02.png);
-            mask-image: url(../img/scan_ghost02.png);
+    -webkit-mask-image: var(--mask-real, url(../img/scan_ghost02.png));
+            mask-image: var(--mask-real, url(../img/scan_ghost02.png));
 }
 /* 現像完了で画像側のアニメが切り替わるので、重ね色も同じタイミングで揺らし直して同期させる */
 .scan.is-done .scan_ghost_real::after { animation: scanGhostBob 3.2s ease-in-out infinite; }
@@ -2674,4 +2674,86 @@ html.font-loading body *:not(img):not(video):not(svg):not(path):not(circle) {
 @keyframes nextTapBlink {
     0%, 100% { opacity: 1; }
     50%      { opacity: 0.45; }
+}
+
+.ar_ghost_img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: auto;
+    display: block;
+    filter:
+        drop-shadow(0 0 3px rgba(255, 236, 180, 0.95))
+        drop-shadow(0 0 16px rgba(255, 196, 92, 0.75))
+        drop-shadow(0 6px 8px rgba(0, 0, 0, 0.22));
+    filter:
+        drop-shadow(0 0 4px color-mix(in srgb, var(--ghost-color, #ffc45c) 75%, #fff 25%))
+        drop-shadow(0 0 18px color-mix(in srgb, var(--ghost-color, #ffc45c) 72%, transparent))
+        drop-shadow(0 6px 8px rgba(0, 0, 0, 0.22));
+    transform-origin: 50% 85%;
+    animation: ghostUnstableSway 5.4s ease-in-out infinite;
+}
+
+/* 足元リングの光彩 */
+.ar_floor_ring {
+    position: absolute;
+    left: 50%;
+    top: 67%;
+    width: 66%;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%) scaleY(0.28);
+    border-radius: 50%;
+    border: 2px solid rgba(240, 240, 227, 0.45);
+    box-shadow:
+        0 0 18px rgba(255, 210, 120, 0.25),
+        inset 0 0 14px rgba(240, 240, 227, 0.2);
+    box-shadow:
+        0 0 18px color-mix(in srgb, var(--ghost-color, #ffd278) 45%, transparent),
+        inset 0 0 14px rgba(240, 240, 227, 0.2);
+    opacity: 0.85;
+}
+
+/* フォトカード内オバケの光彩 */
+.shutter_ghost_ghosting {
+    position: absolute;
+    left: 48%;
+    top: 47%;
+    width: 90%;
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+    filter: brightness(1.35) drop-shadow(0 0 12px rgba(255, 168, 17, 0.493));
+    filter:
+        brightness(1.25)
+        drop-shadow(0 0 14px color-mix(in srgb, var(--ghost-color, #ffa811) 75%, transparent));
+    will-change: transform, opacity;
+}
+
+/* scan.html: 結果画面オバケの光彩 */
+.scan.is-result .scan_ghost_real img {
+    filter:
+        drop-shadow(0 0 18px rgba(255, 210, 120, 0.75))
+        drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+    filter:
+        drop-shadow(0 0 18px color-mix(in srgb, var(--ghost-color, #ffd278) 78%, transparent))
+        drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+    transition: filter 0.6s ease-out;
+}
+
+/* scan.html: 結果画面の足元グロー */
+.scan_result_shadow {
+    position: absolute;
+    left: 50%;
+    bottom: -2%;
+    width: 75%;
+    height: 28px;
+    transform: translateX(-50%) scale(0.5);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(160, 220, 215, 0.35) 0%, rgba(160, 220, 215, 0) 72%);
+    background: radial-gradient(
+        ellipse at center,
+        color-mix(in srgb, var(--ghost-color, #a0dcd7) 38%, transparent) 0%,
+        transparent 72%
+    );
+    opacity: 0;
+    transition: opacity 0.6s ease-out 0.35s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
 }
