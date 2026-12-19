@@ -325,8 +325,8 @@ a{
 
 .home_investigator_sprite {
     width: 100%;
-    aspect-ratio: 350 / 650;
-    background-image: url(../img/home_investigator_sheet_11x6_350x650_60f_15fps.png);
+    aspect-ratio: 700 / 1300;
+    background-image: url(../img/home_investigator_sheet_11x6_700x1300_60f_15fps.webp);
     background-repeat: no-repeat;
     background-size: 1100% 600%;
     background-position: 0% 0%;
@@ -2797,6 +2797,3 @@ body.search .shutter_ghost_ghosting {
         drop-shadow(0 0 18px color-mix(in srgb, var(--ghost-color, #FF7A00) 65%, transparent))
         drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
 }
-
-
-
