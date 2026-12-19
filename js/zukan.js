@@ -157,4 +157,35 @@
     if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
   });
   els.stage.addEventListener('pointercancel', () => { startX = null; });
+
+  // ---------------- リセット（はじめから探し直す） ----------------
+  const dialog = document.getElementById('zk_dialog');
+  const resetBtn = document.getElementById('zk_reset');
+  const cancelBtn = document.getElementById('zk_dlg_cancel');
+
+  function openDialog() {
+    dialog.hidden = false;
+    void dialog.offsetWidth;
+    dialog.classList.add('is-open');
+    background.forEach((el) => { if (el) el.inert = true; });
+    cancelBtn.focus({ preventScroll: true }); // 誤タップ防止：最初のフォーカスは「キャンセル」
+  }
+
+  function closeDialog() {
+    dialog.classList.remove('is-open');
+    background.forEach((el) => { if (el) el.inert = false; });
+    setTimeout(() => { dialog.hidden = true; }, 250);
+    resetBtn.focus({ preventScroll: true });
+  }
+
+  resetBtn.addEventListener('click', openDialog);
+  cancelBtn.addEventListener('click', closeDialog);
+  dialog.querySelector('[data-dlg-close]').addEventListener('click', closeDialog);
+  document.getElementById('zk_dlg_ok').addEventListener('click', () => {
+    window.OBAKE.resetFound();
+    location.replace('zukan.html'); // 読み直して「0/6・未発見」の状態に戻す
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!dialog.hidden && e.key === 'Escape') closeDialog();
+  });
 })();

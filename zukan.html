@@ -68,6 +68,9 @@
         <div class="zk_scroll">
             <p class="zk_empty" id="zk_empty" hidden>まだ、オバケを見つけていない。<br>調査に出て、最初のオバケを探そう。</p>
             <ul class="zk_grid" id="zk_grid" role="list"></ul>
+            <div class="zk_reset_wrap">
+                <button type="button" class="zk_reset" id="zk_reset">図鑑をリセットする</button>
+            </div>
         </div>
 
         <nav class="nav" aria-label="メインメニュー">
@@ -136,6 +139,19 @@
                 <div class="scan_result_desc"><p id="zk_d_desc"></p></div>
 
                 <a href="search.html" class="zk_go" id="zk_go" hidden>調査にいく</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ▼リセット確認ダイアログ -->
+    <div class="zk_dialog" id="zk_dialog" role="alertdialog" aria-modal="true" aria-labelledby="zk_dlg_title" aria-describedby="zk_dlg_text" hidden>
+        <div class="zk_dialog_bg" data-dlg-close></div>
+        <div class="zk_dialog_card">
+            <h2 class="scan_result_name" id="zk_dlg_title">図鑑をリセットしますか？</h2>
+            <p class="zk_dialog_text" id="zk_dlg_text">見つけたオバケの記録が、すべて消えます。<br>はじめから探し直せます。</p>
+            <div class="zk_dialog_actions">
+                <button type="button" class="zk_btn zk_btn_cancel" id="zk_dlg_cancel">キャンセル</button>
+                <button type="button" class="zk_btn zk_btn_danger" id="zk_dlg_ok">リセットする</button>
             </div>
         </div>
     </div>

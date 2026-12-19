@@ -2,7 +2,7 @@
 // オバケのデータ(全画面で共通) ＋ ランダム選出 ＋ 図鑑への登録
 //  - 読み込み順: ghosts.js → app.js（home / search / scan / zukan の各HTMLで読み込む）
 //  - どのオバケを扱うかは URL の ?g=02 で決まる（search.html → scan.html へ引き継ぐ）
-//  - 文言・危険度・テーマ色はここだけ編集すればOK（※生前・危険度は仮。死因・説明文・IDは確定）
+//  - 文言・危険度・テーマ色はここだけ編集すればOK（※生前は仮。危険度・死因・説明文・IDは確定）
 // ------------------------------------------------
 (function () {
   // 並び順＝図鑑の表示順（喜・怒・哀・楽・愛・憎）。id は画像ファイル番号なので変えない
@@ -10,19 +10,19 @@
     { id: '02', code: 'G-JY01', name: '喜のオバケ', color: '#FF7A00', danger: 6,
       before: 'ブリアード', cause: '老衰',
       desc: '大好きな飼い主を忘れられず、\n今も探し続けている。\n温厚で人懐っこい性格。' },
-    { id: '04', code: 'B-AN01', name: '怒のオバケ', color: '#E0332B', danger: 13,
+    { id: '04', code: 'B-AN01', name: '怒のオバケ', color: '#E0332B', danger: 12,
       before: '会社員', cause: '過労死',
       desc: '生前は会社員で過労死した。\n人間不信のおばけ。' },
-    { id: '05', code: 'B-SA01', name: '哀のオバケ', color: '#3B82F6', danger: 5,
+    { id: '05', code: 'B-SA01', name: '哀のオバケ', color: '#3B82F6', danger: 10,
       before: 'イルカ', cause: '海難事故',
       desc: '生きたい気持ちが強く、\n人間を道連れにしようとする。\n泳ぐことが好きだった。' },
-    { id: '01', code: 'G-FA01', name: '楽のオバケ', color: '#9BE82F', danger: 3,
+    { id: '01', code: 'G-FA01', name: '楽のオバケ', color: '#9BE82F', danger: 4,
       before: 'アヒル', cause: '交通事故',
       desc: '人付き合いが好きで、\n死後もシェアハウス仲間を探している。' },
     { id: '03', code: 'G-LV01', name: '愛のオバケ', color: '#FF5C85', danger: 2,
       before: 'カンガルー', cause: '病死',
       desc: '子どもを見届けられなかった無念から、\n危機が迫ると助けに現れる。' },
-    { id: '06', code: 'B-HA01', name: '憎のオバケ', color: '#8A3FE0', danger: 9,
+    { id: '06', code: 'B-HA01', name: '憎のオバケ', color: '#8A3FE0', danger: 15,
       before: 'ウサギ', cause: '無理心中に失敗',
       desc: '想いが執着へと変わり、\n死後もその人を探しさまよっている。' },
   ];
@@ -52,6 +52,11 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) { /* 保存不可でも続行 */ }
   }
 
+  // 図鑑の記録をすべて消して、はじめから探し直せるようにする
+  function resetFound() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* 消せない環境では何もしない */ }
+  }
+
   // ---------- ランダム選出（未発見を優先。全部見つけたら全員から） ----------
   function pickRandom() {
     const found = getFound();
@@ -78,7 +83,7 @@
     return cached;
   }
 
-  window.OBAKE = { GHOSTS, MAX_DANGER, get, getFound, markFound, pickRandom, currentId };
+  window.OBAKE = { GHOSTS, MAX_DANGER, get, getFound, markFound, resetFound, pickRandom, currentId };
 
   // ---------- 調査ボタン（中央の魂）：押すたびにオバケを抽選して search.html へ ----------
   document.querySelectorAll('a.nav_soul').forEach((a) => {

@@ -53,7 +53,7 @@ body.zukan {
     background-position: center;
     background-repeat: no-repeat;
     background-blend-mode: multiply;
-    clip-path: polygon(4% 12%, 96% 0, 100% 100%, 0 100%);
+    clip-path: polygon(4% 9%, 97% 0, 99% 100%, 0 95%);
 }
 
 /* 発見数 */
@@ -191,7 +191,7 @@ body.zukan {
     font-weight: 800;
     letter-spacing: 0.06em;
     background: var(--cream);
-    clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+    clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%);
 }
 
 .zk_stage {
@@ -457,7 +457,7 @@ body.zukan {
 
 /* 情報カード（結果画面のカードと同じ見た目） */
 .zk_d_card {
-    margin-top: auto;
+    margin-top: 30px;
     padding: 22px 20px 24px;
     color: var(--cream);
     background: repeating-linear-gradient(
@@ -499,7 +499,7 @@ body.zukan {
     font-weight: 800;
     letter-spacing: 0.1em;
     background: var(--teal);
-    clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
+    clip-path: polygon(4% 9%, 97% 0, 99% 100%, 0 95%);
 }
 .zk_go[hidden] { display: none; }
 .zk_go:active { scale: .96; }
@@ -508,7 +508,7 @@ body.zukan {
 /* ---------- 空の状態・NEW ---------- */
 .zk_empty {
     position: relative;
-    margin: 6px 5% 0;
+    margin: 20px 5% 0;
     padding: 14px 16px;
     color: var(--cream);
     font-size: 1.25rem;
@@ -519,20 +519,7 @@ body.zukan {
 }
 .zk_empty[hidden] { display: none; }
 
-/* 説明文と同じ四隅カギカッコ */
-.zk_empty::before,
-.zk_empty::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 14px;
-    border-left: 2px solid var(--cream);
-    border-right: 2px solid var(--cream);
-    pointer-events: none;
-}
-.zk_empty::before { top: 0; border-top: 2px solid var(--cream); }
-.zk_empty::after { bottom: 0; border-bottom: 2px solid var(--cream); }
+/* 四隅カギカッコの枠は style.css の .scan_result_desc と共通 */
 
 .zk_new {
     position: absolute;
@@ -546,9 +533,10 @@ body.zukan {
     letter-spacing: 0.08em;
     background: #8CE884;
     box-shadow: 0 0 10px rgba(140, 232, 132, .7);
-    transform: skewX(-12deg);
+    transform: skewX(-17deg);
     animation: zkNew 1.6s ease-in-out infinite;
 }
+
 
 @keyframes zkNew {
     0%, 100% { box-shadow: 0 0 6px rgba(140, 232, 132, .5); }
@@ -564,4 +552,101 @@ body.zukan {
         drop-shadow(0 0 12px color-mix(in srgb, var(--gc) 58%, transparent))
         drop-shadow(0 6px 8px rgba(0, 0, 0, .35));
     animation: zkFloat 5.5s ease-in-out var(--d, 0s) infinite;
+}
+
+
+/* ---------- リセットボタン／確認ダイアログ ---------- */
+.zk_reset_wrap {
+    display: flex;
+    justify-content: center;
+    padding: 34px 5% 0;
+}
+
+.zk_reset {
+    padding: 8px 18px;
+    color: rgba(240, 240, 227, .1);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    background: transparent;
+    border: 1.5px solid rgba(240, 240, 227, .1);
+    border-radius: 999px;
+    cursor: pointer;
+}
+.zk_reset:active { scale: .96; }
+.zk_reset:focus-visible { outline: 3px solid #8CE884; outline-offset: 3px; }
+
+.zk_dialog {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: 0 7%;
+    opacity: 0;
+    transition: opacity .25s ease-out;
+}
+.zk_dialog[hidden] { display: none; }
+.zk_dialog.is-open { opacity: 1; }
+
+.zk_dialog_bg {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 8, 48, .82);
+    -webkit-backdrop-filter: blur(5px);
+            backdrop-filter: blur(5px);
+}
+
+.zk_dialog_card {
+    position: relative;
+    width: 100%;
+    padding: 24px 20px 20px;
+    color: var(--cream);
+    text-align: center;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(18, 26, 66, 0.97) 0px,
+        rgba(18, 26, 66, 0.97) 3px,
+        rgba(26, 36, 86, 0.97) 3px,
+        rgba(26, 36, 86, 0.97) 6px
+    );
+    border: 2.5px solid var(--cream);
+    border-radius: 14px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, .5), inset 0 0 18px rgba(94, 255, 214, .12);
+    transform: translateY(16px) scale(.96);
+    transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+}
+.zk_dialog.is-open .zk_dialog_card { transform: none; }
+
+.zk_dialog_text {
+    margin: 4px 0 20px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.8;
+}
+
+.zk_dialog_actions {
+    display: flex;
+    gap: 12px;
+}
+
+.zk_btn {
+    flex: 1;
+    padding: 11px 8px;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    border: 0;
+    cursor: pointer;
+    clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%);
+}
+.zk_btn:active { scale: .96; }
+.zk_btn:focus-visible { outline: 3px solid #8CE884; outline-offset: 2px; }
+
+.zk_btn_cancel { color: var(--navy); background: var(--cream); }
+.zk_btn_danger { color: var(--cream); background: #D6403A; }
+
+.zk_dialog_card .scan_result_name {
+    font-size: 1.9rem;
+    white-space: nowrap;
 }
