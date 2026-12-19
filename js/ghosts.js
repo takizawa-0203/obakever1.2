@@ -126,17 +126,12 @@
       el.textContent = g[f];
     }
   });
-})();
-
-const g = get(currentId());
 
   // オバケごとのテーマ色をCSS変数へ反映（search / scan の光彩に使用）
-  const ghostColorTargets = [
+  [
     document.body,
     document.getElementById('ar_ghost_layer'),
     document.getElementById('shutter_fx'),
     document.getElementById('scan_stage'),
-  ].filter(Boolean);
-  ghostColorTargets.forEach((el) => {
-    el.style.setProperty('--ghost-color', g.color);
-  });
+  ].filter(Boolean).forEach((el) => el.style.setProperty('--ghost-color', g.color));
+})();

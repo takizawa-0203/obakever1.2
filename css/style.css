@@ -2467,7 +2467,7 @@ html.font-loading body *:not(img):not(video):not(svg):not(path):not(circle) {
 
 /* 情報カード本体 */
 .scan_result_card {
-    width: 100%;
+    width: 95%;
     padding: 22px 20px 24px;
     margin-bottom: 28px;
     color: #F0F0E3;
@@ -2687,9 +2687,8 @@ html.font-loading body *:not(img):not(video):not(svg):not(path):not(circle) {
         drop-shadow(0 0 16px rgba(255, 196, 92, 0.75))
         drop-shadow(0 6px 8px rgba(0, 0, 0, 0.22));
     filter:
-        drop-shadow(0 0 4px color-mix(in srgb, var(--ghost-color, #ffc45c) 75%, #fff 25%))
-        drop-shadow(0 0 18px color-mix(in srgb, var(--ghost-color, #ffc45c) 72%, transparent))
-        drop-shadow(0 6px 8px rgba(0, 0, 0, 0.22));
+        drop-shadow(0 0 18px color-mix(in srgb, var(--ghost-color, #FF7A00) 65%, transparent))
+        drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
     transform-origin: 50% 85%;
     animation: ghostUnstableSway 5.4s ease-in-out infinite;
 }
@@ -2724,7 +2723,8 @@ html.font-loading body *:not(img):not(video):not(svg):not(path):not(circle) {
     filter: brightness(1.35) drop-shadow(0 0 12px rgba(255, 168, 17, 0.493));
     filter:
         brightness(1.25)
-        drop-shadow(0 0 14px color-mix(in srgb, var(--ghost-color, #ffa811) 75%, transparent));
+        drop-shadow(0 0 18px color-mix(in srgb, var(--ghost-color, #FF7A00) 65%, transparent))
+        drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
     will-change: transform, opacity;
 }
 
@@ -2734,8 +2734,8 @@ html.font-loading body *:not(img):not(video):not(svg):not(path):not(circle) {
         drop-shadow(0 0 18px rgba(255, 210, 120, 0.75))
         drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
     filter:
-        drop-shadow(0 0 18px color-mix(in srgb, var(--ghost-color, #ffd278) 78%, transparent))
-        drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+        drop-shadow(0 0 18px color-mix(in srgb, var(--ghost-color, #FF7A00) 65%, transparent))
+        drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
     transition: filter 0.6s ease-out;
 }
 
@@ -2756,4 +2756,17 @@ html.font-loading body *:not(img):not(video):not(svg):not(path):not(circle) {
     );
     opacity: 0;
     transition: opacity 0.6s ease-out 0.35s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+}
+
+/* search.css が後から読まれても、図鑑と同じ光彩が優先されるようにする */
+body.search .ar_ghost_img {
+    filter:
+        drop-shadow(0 0 18px color-mix(in srgb, var(--ghost-color, #FF7A00) 65%, transparent))
+        drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+body.search .shutter_ghost_ghosting {
+    filter:
+        brightness(1.25)
+        drop-shadow(0 0 18px color-mix(in srgb, var(--ghost-color, #FF7A00) 65%, transparent))
+        drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
 }

@@ -41,7 +41,7 @@ body.zukan {
 
 .zk_title span {
     display: block;
-    padding: 9px 30px 9px 22px;
+    padding: 9px 30px 9px 26px;
     color: var(--cream);
     font-size: 2.2rem;
     font-weight: 800;
@@ -53,7 +53,7 @@ body.zukan {
     background-position: center;
     background-repeat: no-repeat;
     background-blend-mode: multiply;
-    clip-path: polygon(0 10%, 97% 0, 100% 100%, 0 100%);
+    clip-path: polygon(4% 12%, 96% 0, 100% 100%, 0 100%);
 }
 
 /* 発見数 */
@@ -227,7 +227,7 @@ body.zukan {
 .zk_name::after {
     content: "";
     display: block;
-    width: 44%;
+    width: 50%;
     height: 3px;
     margin: 6px auto 0;
     background: var(--gc);
