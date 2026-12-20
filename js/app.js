@@ -661,7 +661,17 @@ const arGhostController = (function initArGhost() {
     }, 300);
   }
 
+  // 操作ガイドを見終えたかどうか（2回目以降の調査ではガイドを出さない）
+  const TUTORIAL_SEEN_KEY = 'obakeTutorialSeen';
+  function hasSeenTutorial() {
+    try { return localStorage.getItem(TUTORIAL_SEEN_KEY) === '1'; } catch (e) { return false; }
+  }
+  function markTutorialSeen() {
+    try { localStorage.setItem(TUTORIAL_SEEN_KEY, '1'); } catch (e) { /* 保存不可なら毎回表示 */ }
+  }
+
   async function closeTutorial() {
+    markTutorialSeen();
     await arGhostController.requestGyroPermission();
     overlay.hidden = true;
     playVoiceMessage();
@@ -774,6 +784,23 @@ const arGhostController = (function initArGhost() {
 
   setShutterState('disabled');
   renderStep(0);
+
+  // 2回目以降：ガイドは出さず、すぐに調査（セリフ → ARオバケ出現）を始める
+  if (hasSeenTutorial()) {
+    overlay.hidden = true;
+    playVoiceMessage();
+
+    // ジャイロの許可：iOSはタップ操作の中でしか尋ねられないので、最初のタップで一度だけ行う
+    // （許可ダイアログが不要な端末では、そのまま有効にする）
+    if (typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function') {
+      document.addEventListener('pointerdown', () => {
+        arGhostController.requestGyroPermission();
+      }, { once: true });
+    } else {
+      arGhostController.requestGyroPermission();
+    }
+  }
 })();
 
 // ------------------------------------------------

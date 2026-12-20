@@ -242,6 +242,11 @@
         </div>
     </div>
 
+    <!-- 2回目以降は操作ガイドを最初から隠す（描画のチラつき防止。本処理は app.js） -->
+    <script>
+        try { if (localStorage.getItem('obakeTutorialSeen') === '1') document.getElementById('tutorial_overlay').hidden = true; } catch (e) {}
+    </script>
+
     <script src="js/ghosts.js"></script>
     <script src="js/app.js"></script>
 </body>

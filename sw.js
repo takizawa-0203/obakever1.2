@@ -1,4 +1,4 @@
-const CACHE_NAME = 'obake-search-v72';
+const CACHE_NAME = 'obake-search-v74';
 const APP_SHELL = [
   './',
   './index.html',
@@ -73,4 +73,3 @@ self.addEventListener('fetch', (event) => {
     }))
   );
 });
-
